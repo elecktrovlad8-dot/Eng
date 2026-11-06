@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ASTRAL LEXICON — Звёздная Оранжерея 10 Слов в День</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-deep: #050816;
+      --glass-bg: rgba(10, 16, 36, 0.72);
+      --glass-border: rgba(120, 220, 255, 0.28);
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --secondary: #c084fc;
+      --gold: #fcd34d;
+      --emerald: #34d399;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+    }
+
+    /* 3D-сцена на весь экран */
+    #webgl-sanctuary {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      cursor: grab;
+    }
+
+    #webgl-sanctuary:active {
+      cursor: grabbing;
+    }
+
+    /* Парящие 2D-метки над 3D-кристаллами слов */
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .orb-label {
+      position: absolute;
+      transform: translate(-50%, -135%);
+      background: rgba(8, 13, 29, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--glass-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s, box-shadow 0.25s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .orb-label:hover {
+      transform: translate(-50%, -145%) scale(1.08);
+      border-color: var(--accent);
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .orb-label.active {
+      transform: translate(-50%, -152%) scale(1.14);
+      border-color: var(--gold);
+      background: rgba(18, 25, 52, 0.92);
+      box-shadow: 0 0 26px rgba(252, 211, 77, 0.45);
+    }
+
+    .orb-label.mastered {
+      border-color: var(--emerald);
+    }
+
+    .orb-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    /* Элегантное матовое стекло */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    /* Верхняя панель управления атмосферой и днями */
+    .top-bar {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      right: 20px;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+      flex-wrap: wrap;
+    }
+
+    .top-bar > * {
+      pointer-events: auto;
+    }
+
+    .brand-pill {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 20px;
+      border-radius: 999px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: 1.5px;
+      background: linear-gradient(90deg, #fff, var(--accent), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .day-selector {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chip-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .chip-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--secondary));
+      border-color: transparent;
+      color: #050816;
+      font-weight: 800;
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .theme-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+    }
+
+    .t-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .t-dot:hover {
+      transform: scale(1.22);
+      border-color: #fff;
+    }
+
+    /* Основная сетка интерфейса */
+    #ui-root {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 84px 24px 22px 24px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    #ui-root.zen-hidden {
+      opacity: 0;
+      pointer-events: none !important;
+      transform: scale(0.98);
+    }
+
+    .main-stage {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex: 1;
+      gap: 20px;
+      min-height: 0;
+    }
+
+    /* Левая колонка: 10 кристаллов дня и прогресс */
+    .word-constellation-list {
+      width: 290px;
+      max-height: 74vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: auto;
+      overflow-y: auto;
+    }
+
+    .word-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .word-row:hover {
+      background: rgba(255, 255, 255, 0.09);
+      transform: translateX(3px);
+    }
+
+    .word-row.current {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    .mastery-pips {
+      display: flex;
+      gap: 4px;
+    }
+
+    .pip {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      transition: all 0.3s;
+    }
+
+    .pip.filled {
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    /* Правая карточка изучения слова (чтобы центр экрана оставался открытым для 3D-мира!) */
+    .study-dock {
+      width: 470px;
+      max-width: 95vw;
+      padding: 24px 26px;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .method-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 5px;
+      border-radius: 14px;
+    }
+
+    .m-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .m-tab.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+    }
+
+    .word-hero {
+      text-align: center;
+      padding: 6px 0;
+    }
+
+    .word-en {
+      font-size: 2.35rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #ffffff 20%, var(--accent) 60%, var(--secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .word-ipa {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .speak-btn {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .speak-btn:hover {
+      background: var(--accent);
+      color: #050816;
+    }
+
+    .word-ru {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-top: 8px;
+    }
+
+    .mnemonic-box {
+      background: linear-gradient(135deg, rgba(192, 132, 252, 0.13), rgba(56, 189, 248, 0.09));
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-size: 0.88rem;
+      line-height: 1.48;
+    }
+
+    .mnemonic-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--secondary);
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .example-box {
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3px solid var(--accent);
+      padding: 11px 14px;
+      border-radius: 0 12px 12px 0;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .action-btn {
+      background: linear-gradient(135deg, var(--accent), var(--secondary));
+      border: none;
+      color: #050816;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 13px 20px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 8px 25px var(--accent-glow);
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px var(--accent-glow);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-opt {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 13px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .quiz-opt:hover {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: var(--accent);
+    }
+
+    .quiz-opt.correct {
+      background: rgba(52, 211, 153, 0.25);
+      border-color: var(--emerald);
+      color: #a7f3d0;
+    }
+
+    .quiz-opt.wrong {
+      background: rgba(248, 113, 113, 0.25);
+      border-color: #f87171;
+    }
+
+    /* Сборка слова из световых осколков */
+    .letters-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .letter-shard {
+      min-width: 38px;
+      height: 40px;
+      padding: 0 10px;
+      border-radius: 11px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .letter-shard:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.06);
+      background: var(--accent);
+      color: #050816;
+    }
+
+    .letter-shard:disabled {
+      opacity: 0.22;
+      cursor: default;
+      transform: none;
+    }
+
+    .assembled-slot {
+      min-height: 48px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px dashed var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: var(--gold);
+    }
+
+    /* Нижняя панель прогресса и Zen-режима */
+    .bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      border-radius: 999px;
+      pointer-events: auto;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      flex: 1;
+      min-width: 180px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--emerald), var(--gold));
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    /* Модальное окно добавления своих слов */
+    #custom-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 6, 18, 0.76);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .inp {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--glass-border);
+      color: #fff;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    @media (max-width: 900px) {
+      .word-constellation-list {
+        display: none;
+      }
+      .main-stage {
+        justify-content: center;
+      }
+      .study-dock {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D-Святилище (Three.js) -->
+  <div id="webgl-sanctuary"></div>
+
+  <!-- 2D-метки над 3D-кристаллами -->
+  <div id="labels-layer"></div>
+
+  <!-- Верхняя панель навигации и смены атмосферы -->
+  <div class="top-bar">
+    <div class="glass-panel brand-pill">
+      <span class="brand-title">✦ ASTRAL LEXICON</span>
+      <div class="day-selector" id="day-buttons"></div>
+      <button class="chip-btn" id="btn-open-custom" title="Добавить своё слово">+ Своё слово</button>
+    </div>
+
+    <div class="glass-panel theme-dots">
+      <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-right:4px;">МИР:</span>
+      <div class="t-dot" style="background:linear-gradient(135deg,#38bdf8,#818cf8);" data-theme="aurora" title="Северная Аврора"></div>
+      <div class="t-dot" style="background:linear-gradient(135deg,#f472b6,#fb923c);" data-theme="sakura" title="Рассвет в Киото"></div>
+      <div class="t-dot" style="background:linear-gradient(135deg,#2dd4bf,#0284c7);" data-theme="abyss" title="Био-Океан"></div>
+      <div class="t-dot" style="background:linear-gradient(135deg,#fbbf24,#a855f7);" data-theme="solar" title="Золотой Эфир"></div>
+      <button class="chip-btn" id="btn-ambient-music">🎵 Арфа: Выкл</button>
+      <button class="chip-btn" id="btn-zen-mode">👁️ Созерцание</button>
+    </div>
+  </div>
+
+  <!-- Основной интерфейс обучения -->
+  <div id="ui-root">
+    <div class="main-stage">
+      <!-- Список 10 кристаллов дня слева -->
+      <div class="glass-panel word-constellation-list" id="word-list-panel"></div>
+
+      <!-- Карточка 4 методов изучения справа -->
+      <div class="glass-panel study-dock" id="study-dock"></div>
+    </div>
+
+    <!-- Нижняя шкала созвездия -->
+    <div class="glass-panel bottom-bar">
+      <div style="font-size:0.84rem; font-weight:700;">
+        🌟 Пробуждено кристаллов дня: <span id="mastery-counter" style="color:var(--gold);">0 / 10</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="mastery-bar" style="width: 0%;"></div>
+      </div>
+      <div style="font-size:0.78rem; color:var(--text-muted);">
+        Крутите 3D-мир мышью или нажимайте на парящие кристаллы слов
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно добавления собственного слова -->
+  <div id="custom-modal">
+    <div class="glass-panel modal-card">
+      <div style="font-weight:800; font-size:1.1rem; color:var(--gold);">✨ Добавить слово в текущее созвездие</div>
+      <input class="inp" id="c-en" placeholder="Английское слово (например, Wanderlust)" />
+      <input class="inp" id="c-ipa" placeholder="Транскрипция (например, /ˈwɒndəlʌst/)" />
+      <input class="inp" id="c-ru" placeholder="Перевод (например, Страсть к путешествиям)" />
+      <input class="inp" id="c-mnemo" placeholder="Мнемо-ассоциация (как легче запомнить)" />
+      <input class="inp" id="c-ex" placeholder="Пример предложения на английском" />
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:6px;">
+        <button class="chip-btn" id="btn-close-custom">Отмена</button>
+        <button class="action-btn" id="btn-save-custom" style="padding:9px 18px;">Создать кристалл</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /***************************************************************************
+     * 1. БАЗА ДАННЫХ: 3 ДНЯ ПО 10 КРАСИВЫХ И ПОЛЕЗНЫХ АНГЛИЙСКИХ СЛОВ
+     *    С МНЕМОНИЧЕСКИМИ АССОЦИАЦИЯМИ (МЕТОД DUAL CODING + ФОНЕТИЧЕСКИЙ КРЮЧОК)
+     ***************************************************************************/
+    const WORD_DAYS = [
+      {
+        dayTitle: "День 1: Гармония и Озарение",
+        words: [
+          {
+            en: "Serendipity",
+            ipa: "/ˌser.ənˈdɪp.ə.ti/",
+            ru: "Счастливая случайность",
+            mnemonic: "Представьте СЕРЕНАДУ (Seren-), которую вы случайно услышали в переулке и нашли там сокровище.",
+            example: "Finding that hidden cozy café in the rain was pure serendipity.",
+            exampleRu: "Найти то уютное тайное кафе под дождём было чистой счастливой случайностью."
+          },
+          {
+            en: "Ephemeral",
+            ipa: "/ɪˈfem.ər.əl/",
+            ru: "Мимолётный, недолговечный",
+            mnemonic: "Созвучно со словом «ЭФИР» — утренний туман в эфире тает за считанные секунды.",
+            example: "Sunset colors over the ocean are breathtakingly ephemeral.",
+            exampleRu: "Краски заката над океаном захватывающе мимолётны."
+          },
+          {
+            en: "Luminous",
+            ipa: "/ˈluː.mɪ.nəs/",
+            ru: "Светящийся, лучезарный",
+            mnemonic: "Корень «ЛЮМЕН» (иллюминация) — предмет словно светится мягким светом изнутри.",
+            example: "Deep beneath the waves swam luminous jellyfish.",
+            exampleRu: "Глубоко под волнами плыли светящиеся медузы."
+          },
+          {
+            en: "Resilient",
+            ipa: "/rɪˈzɪl.i.ənt/",
+            ru: "Жизнестойкий, упругий",
+            mnemonic: "Похоже на «РЕЗИНА» — как ни сгибай трудными обстоятельствами, мгновенно возвращает форму!",
+            example: "Bamboo is remarkably resilient even during fierce storms.",
+            exampleRu: "Бамбук удивительно жизнестоек даже во время свирепых бурь."
+          },
+          {
+            en: "Tranquil",
+            ipa: "/ˈtræŋ.kwɪl/",
+            ru: "Безмятежный, тихий",
+            mnemonic: "ТРАВА и КВИЛТ (мягкое одеяло) у горного озера, где вода неподвижна, как зеркало.",
+            example: "The crystal lake remained tranquil under the starlight.",
+            exampleRu: "Хрустальное озеро оставалось безмятежным под светом звёзд."
+          },
+          {
+            en: "Eloquent",
+            ipa: "/ˈel.ə.kwənt/",
+            ru: "Красноречивый, выразительный",
+            mnemonic: "ЭЛЬФ-оратор говорит так певуче и убедительно, что весь зал слушает затаив дыхание.",
+            example: "Her eloquent speech moved everyone in the grand hall.",
+            exampleRu: "Её красноречивая речь тронула каждого в большом зале."
+          },
+          {
+            en: "Solitude",
+            ipa: "/ˈsɒl.ɪ.tjuːd/",
+            ru: "Приятное уединение",
+            mnemonic: "СОЛО (Solo) на вершине утёса — не грустное одиночество, а блаженный покой наедине с собой.",
+            example: "He enjoyed the peaceful solitude of the mountain cabin.",
+            exampleRu: "Он наслаждался мирным уединением горного домика."
+          },
+          {
+            en: "Glimmer",
+            ipa: "/ˈɡlɪm.ər/",
+            ru: "Слабое мерцание, проблеск",
+            mnemonic: "ГЛЯНЦЕВЫЙ луч маяка едва заметно мерцает сквозь ночной туман (проблеск надежды).",
+            example: "A glimmer of gold appeared between the dark clouds.",
+            exampleRu: "Проблеск золота появился между тёмными облаками."
+          },
+          {
+            en: "Flourish",
+            ipa: "/ˈflʌr.ɪʃ/",
+            ru: "Процветать, пышно расцветать",
+            mnemonic: "ФЛОРА (цветы) мгновенно распускается пышным садом, когда о ней заботятся.",
+            example: "Creative ideas flourish in a calm and open mind.",
+            exampleRu: "Творческие идеи расцветают в спокойном и открытом уме."
+          },
+          {
+            en: "Sanctuary",
+            ipa: "/ˈsæŋk.tʃʊə.ri/",
+            ru: "Святилище, убежище покоя",
+            mnemonic: "САНКТ (святое место) — тайная оранжерея, где ничто не может нарушить ваш покой.",
+            example: "This garden is a quiet sanctuary away from city noise.",
+            exampleRu: "Этот сад — тихое убежище вдали от городского шума."
+          }
+        ]
+      },
+      {
+        dayTitle: "День 2: Сила Мысли и Действия",
+        words: [
+          {
+            en: "Pragmatic",
+            ipa: "/præɡˈmæt.ɪk/",
+            ru: "Практичный, прагматичный",
+            mnemonic: "Человек-ПРАКТИК смотрит не на воздушные замки, а на реальную пользу дела.",
+            example: "We need a pragmatic solution that works today.",
+            exampleRu: "Нам нужно практичное решение, которое сработает уже сегодня."
+          },
+          {
+            en: "Subtle",
+            ipa: "/ˈsʌt.əl/",
+            ru: "Тонкий, едва уловимый",
+            mnemonic: "Буква «b» внутри слова такая ТОНКАЯ и неуловимая, что даже не читается (/сатл/)!",
+            example: "There is a subtle hint of jasmine in this green tea.",
+            exampleRu: "В этом зелёном чае есть тонкий, едва уловимый оттенок жасмина."
+          },
+          {
+            en: "Inevitable",
+            ipa: "/ɪˈnev.ɪ.tə.bəl/",
+            ru: "Неизбежный, неминуемый",
+            mnemonic: "НЕ-ВИЛЯТЬ! Как ни сворачивай, рассвет после ночи наступит неизбежно.",
+            example: "Change is an inevitable part of growing wiser.",
+            exampleRu: "Перемены — неизбежная часть обретения мудрости."
+          },
+          {
+            en: "Candid",
+            ipa: "/ˈkæn.dɪd/",
+            ru: "Искренний, чистосердечный",
+            mnemonic: "Сладкий как КОНФЕТА (Candy) и честный разговор без масок и притворства.",
+            example: "I appreciate your candid opinion about my project.",
+            exampleRu: "Я ценю твоё искреннее мнение о моём проекте."
+          },
+          {
+            en: "Lucid",
+            ipa: "/ˈluː.sɪd/",
+            ru: "Ясный, прозрачный, осознанный",
+            mnemonic: "ЛУЧ света (Luc-) проясняет сознание: например, lucid dream — осознанный сон.",
+            example: "Even in complexity, she gave a lucid explanation.",
+            exampleRu: "Даже в сложном вопросе она дала предельно ясное объяснение."
+          },
+          {
+            en: "Momentum",
+            ipa: "/məˈmen.təm/",
+            ru: "Движущий импульс, разгон",
+            mnemonic: "Лови МОМЕНТ, когда снежный ком уже набрал неудержимую скорость!",
+            example: "Learning ten words daily builds incredible momentum.",
+            exampleRu: "Изучение десяти слов ежедневно создаёт невероятный импульс."
+          },
+          {
+            en: "Profound",
+            ipa: "/prəˈfaʊnd/",
+            ru: "Глубокий, основательный",
+            mnemonic: "ПРО-ФУНДАМЕНТ и глубину океана — мысль, которая достаёт до самого дна души.",
+            example: "The book had a profound impact on his worldview.",
+            exampleRu: "Книга оказала глубокое влияние на его мировоззрение."
+          },
+          {
+            en: "Vivid",
+            ipa: "/ˈvɪv.ɪd/",
+            ru: "Яркий, живой, красочный",
+            mnemonic: "ВИДНО в мельчайших живых красках, словно картина ожила перед глазами.",
+            example: "She still has vivid memories of the northern lights.",
+            exampleRu: "У неё до сих пор сохранились яркие воспоминания о северном сиянии."
+          },
+          {
+            en: "Ambiguous",
+            ipa: "/æmˈbɪɡ.ju.əs/",
+            ru: "Двусмысленный, неоднозначный",
+            mnemonic: "АМФИБИЯ живёт сразу в двух стихиях (и в воде, и на суше) — вот и смысл двоякий.",
+            example: "His final answer remained mysteriously ambiguous.",
+            exampleRu: "Его финальный ответ остался загадочно двусмысленным."
+          },
+          {
+            en: "Zenith",
+            ipa: "/ˈzen.ɪθ/",
+            ru: "Зенит, наивысшая точка расцвета",
+            mnemonic: "ЗЕНИТ — когда солнце или ваш талант находятся ровно на самой вершине небосвода.",
+            example: "At the zenith of summer, the nights are warm and bright.",
+            exampleRu: "В зените лета ночи тёплые и светлые."
+          }
+        ]
+      },
+      {
+        dayTitle: "День 3: Путешествия и Вдохновение",
+        words: [
+          {
+            en: "Wanderlust",
+            ipa: "/ˈwɒn.də.lʌst/",
+            ru: "Неодолимая страсть к странствиям",
+            mnemonic: "WANDER (бродить по миру) + LUST (жажда) — когда чемодан сам просится в дорогу.",
+            example: "Looking at old star maps awakened her wanderlust.",
+            exampleRu: "Разглядывание старинных звёздных карт пробудило в ней страсть к странствиям."
+          },
+          {
+            en: "Ethereal",
+            ipa: "/ɪˈθɪə.ri.əl/",
+            ru: "Неземной, воздушный, эфирный",
+            mnemonic: "Сотканный из тончайшего звёздного ЭФИРА — лёгкий, словно крылья бабочки из света.",
+            example: "The harp music created an ethereal atmosphere.",
+            exampleRu: "Музыка арфы создала неземную атмосферу."
+          },
+          {
+            en: "Mellifluous",
+            ipa: "/meˈlɪf.lu.əs/",
+            ru: "Медоточивый, сладкозвучный",
+            mnemonic: "МЕДОВЫЙ (Mel-) поток (Flu-), который льётся в уши бархатной мелодией.",
+            example: "A mellifluous voice narrated the evening tale.",
+            exampleRu: "Сладкозвучный голос рассказывал вечернюю сказку."
+          },
+          {
+            en: "Halcyon",
+            ipa: "/ˈhæl.si.ən/",
+            ru: "Безмятежно-счастливый, золотой",
+            mnemonic: "Мифическая птица ГАЛЬЦИОН (зимородок) укрощала волны моря, даря золотые дни покоя.",
+            example: "We often recall the halcyon days of carefree youth.",
+            exampleRu: "Мы часто вспоминаем безмятежно-счастливые дни беззаботной юности."
+          },
+          {
+            en: "Cascade",
+            ipa: "/kæˈskeɪd/",
+            ru: "Стремительный каскад, водопад",
+            mnemonic: "КАСКАД искрящихся брызг или звёзд, льющихся ступенями с высоты.",
+            example: "Golden sparks fell in a shimmering cascade.",
+            exampleRu: "Золотые искры падали мерцающим каскадом."
+          },
+          {
+            en: "Resonance",
+            ipa: "/ˈrez.ən.əns/",
+            ru: "Глубокий отклик, резонанс",
+            mnemonic: "Когда одна струна звучит, и вторая начинает петь в ответ сама по себе.",
+            example: "These ancient poems still have emotional resonance.",
+            exampleRu: "Эти древние стихи до сих пор вызывают глубокий эмоциональный отклик."
+          },
+          {
+            en: "Velvety",
+            ipa: "/ˈvel.vɪ.ti/",
+            ru: "Бархатистый, мягкий",
+            mnemonic: "ВЕЛЬВЕТ и бархат ночного южного неба, к которому приятно прикоснуться.",
+            example: "The night sky looked like a velvety indigo cloak.",
+            exampleRu: "Ночное небо выглядело как бархатистый плащ цвета индиго."
+          },
+          {
+            en: "Euphoria",
+            ipa: "/juːˈfɔː.ri.ə/",
+            ru: "Эйфория, восторженное блаженство",
+            mnemonic: "Ощущение полёта, когда вы выучили все 10 слов и парите над вершиной!",
+            example: "Reaching the mountain peak filled them with euphoria.",
+            exampleRu: "Достижение горной вершины наполнило их эйфорией."
+          },
+          {
+            en: "Benevolent",
+            ipa: "/bəˈnev.əl.ənt/",
+            ru: "Доброжелательный, великодушный",
+            mnemonic: "BENE (благо) + VOL (воля) — человек доброй воли, дарящий тепло окружающим.",
+            example: "A benevolent smile can brighten someone's entire day.",
+            exampleRu: "Доброжелательная улыбка способна озарить чей-то день."
+          },
+          {
+            en: "Harmony",
+            ipa: "/ˈhɑː.mə.ni/",
+            ru: "Гармония, созвучие",
+            mnemonic: "Когда разум, звук и свет сливаются в один совершенный аккорд.",
+            example: "Architecture and nature exist here in complete harmony.",
+            exampleRu: "Архитектура и природа существуют здесь в полной гармонии."
+          }
+        ]
+      }
+    ];
+
+    /***************************************************************************
+     * 2. ПАЛИТРЫ АТМОСФЕРЫ 3D-МИРА
+     ***************************************************************************/
+    const THEMES = {
+      aurora: {
+        bg: 0x040816,
+        fog: 0x050b1e,
+        primary: 0x38bdf8,
+        secondary: 0xc084fc,
+        mastered: 0x34d399,
+        gold: 0xfcd34d,
+        cssAccent: '#38bdf8',
+        cssSecondary: '#c084fc'
+      },
+      sakura: {
+        bg: 0x160714,
+        fog: 0x1d091a,
+        primary: 0xf472b6,
+        secondary: 0xfb923c,
+        mastered: 0xfacc15,
+        gold: 0xfde047,
+        cssAccent: '#f472b6',
+        cssSecondary: '#fb923c'
+      },
+      abyss: {
+        bg: 0x021019,
+        fog: 0x031824,
+        primary: 0x2dd4bf,
+        secondary: 0x38bdf8,
+        mastered: 0xa3e635,
+        gold: 0xfcd34d,
+        cssAccent: '#2dd4bf',
+        cssSecondary: '#38bdf8'
+      },
+      solar: {
+        bg: 0x140c04,
+        fog: 0x1c1005,
+        primary: 0xfbbf24,
+        secondary: 0xc084fc,
+        mastered: 0x34d399,
+        gold: 0xfffbeb,
+        cssAccent: '#fbbf24',
+        cssSecondary: '#c084fc'
+      }
+    };
+
+    let currentThemeKey = 'aurora';
+
+    /***************************************************************************
+     * 3. МУЗЫКАЛЬНЫЙ СИНТЕЗАТОР ЭМБИЕНТ-АРФЫ И ОЗВУЧКА СЛОВ (WEB AUDIO + TTS)
+     ***************************************************************************/
+    const Sound = {
+      ctx: null,
+      ambientTimer: null,
+      isPlayingAmbient: false,
+
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+
+      note(freq, dur = 1.6, vol = 0.08, type = 'sine') {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      },
+
+      chimeSuccess() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => this.note(f, 1.4, 0.07, 'triangle'), i * 85);
+        });
+      },
+
+      chimeClick() {
+        this.note(587.33, 0.5, 0.05, 'sine');
+      },
+
+      chimeBloom() {
+        [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => {
+          setTimeout(() => this.note(f, 2.0, 0.075, 'sine'), i * 100);
+        });
+      },
+
+      toggleAmbient() {
+        this.init();
+        this.isPlayingAmbient = !this.isPlayingAmbient;
+        const btn = document.getElementById('btn-ambient-music');
+        if (this.isPlayingAmbient) {
+          btn.textContent = '🎵 Арфа: Вкл';
+          btn.classList.add('active');
+          const pentatonic = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 659.25, 783.99];
+          this.ambientTimer = setInterval(() => {
+            const f1 = pentatonic[Math.floor(Math.random() * pentatonic.length)];
+            const f2 = pentatonic[Math.floor(Math.random() * pentatonic.length)] * 0.5;
+            this.note(f1, 3.8, 0.045, 'sine');
+            setTimeout(() => this.note(f2, 4.2, 0.035, 'triangle'), 450);
+          }, 2200);
+        } else {
+          btn.textContent = '🎵 Арфа: Выкл';
+          btn.classList.remove('active');
+          clearInterval(this.ambientTimer);
+        }
+      }
+    };
+
+    function speakWord(text, rate = 0.95) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = rate;
+      u.pitch = 1.02;
+      window.speechSynthesis.speak(u);
+    }
+
+    /***************************************************************************
+     * 4. СОСТОЯНИЕ ОБУЧЕНИЯ И СОХРАНЕНИЕ ПРОГРЕССА
+     ***************************************************************************/
+    const state = {
+      dayIndex: 0,
+      selectedWordIdx: 0,
+      methodTab: 0, // 0: Образ, 1: Контекст, 2: Сборка, 3: Блиц
+      zenMode: false,
+      mastery: {}, // key "day_wordEn" -> 0..4
+      assembledLetters: [],
+      usedShardIndices: []
+    };
+
+    // Загружаем сохранённый прогресс из localStorage
+    try {
+      const saved = localStorage.getItem('astral_lexicon_mastery_v1');
+      if (saved) state.mastery = JSON.parse(saved);
+    } catch (e) {}
+
+    function getWordMastery(wordObj) {
+      const key = `${state.dayIndex}_${wordObj.en}`;
+      return state.mastery[key] || 0;
+    }
+
+    function incrementWordMastery(wordObj, targetMinLevel = null) {
+      const key = `${state.dayIndex}_${wordObj.en}`;
+      const prev = state.mastery[key] || 0;
+      const next = targetMinLevel !== null ? Math.max(prev, targetMinLevel) : Math.min(4, prev + 1);
+      state.mastery[key] = next;
+      try {
+        localStorage.setItem('astral_lexicon_mastery_v1', JSON.stringify(state.mastery));
+      } catch (e) {}
+
+      if (next > prev) {
+        Sound.chimeBloom();
+        trigger3DBloomPulse(state.selectedWordIdx);
+      } else {
+        Sound.chimeSuccess();
+      }
+      update3DOrbsVisuals();
+      renderAllUI();
+    }
+
+    /***************************************************************************
+     * 5. ПОТРЯСАЮЩАЯ 3D-СЦЕНА (THREE.JS): ЯДРО ПАМЯТИ, 10 ЛОТОСОВ И ГАЛАКТИКА
+     ***************************************************************************/
+    let scene, camera, renderer;
+    let sanctuaryCore, ring1, ring2, ring3, starParticles, waterGrid;
+    const wordOrbMeshes = []; // 10 3D-кристаллов для 10 слов дня
+    const raycaster = new THREE.Raycaster();
+    const mouseVec = new THREE.Vector2();
+
+    // Плавное вращение и параллакс камеры
+    let orbitAngle = 0.4;
+    let orbitElevation = 0.42;
+    let isDragging = false;
+    let prevMouse = { x: 0, y: 0 };
+    const cameraLookTarget = new THREE.Vector3(2.2, 0.3, 0);
+    const cameraGoal = new THREE.Vector3(0, 8, 19);
+
+    function init3DSanctuary() {
+      const container = document.getElementById('webgl-sanctuary');
+      scene = new THREE.Scene();
+      const th = THEMES[currentThemeKey];
+      scene.background = new THREE.Color(th.bg);
+      scene.fog = new THREE.FogExp2(th.fog, 0.022);
+
+      camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 160);
+      camera.position.set(0, 9, 21);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      // Освещение оранжереи
+      const ambient = new THREE.AmbientLight(0xffffff, 0.75);
+      scene.add(ambient);
+
+      const coreLight = new THREE.PointLight(th.primary, 2.6, 45);
+      coreLight.position.set(0, 3, 0);
+      scene.add(coreLight);
+      scene.userData.coreLight = coreLight;
+
+      const rimLight = new THREE.PointLight(th.secondary, 2.0, 50);
+      rimLight.position.set(-12, 10, -8);
+      scene.add(rimLight);
+      scene.userData.rimLight = rimLight;
+
+      // 1. Центральное Хрустальное Ядро Памяти (Многогранный Астральный Кристалл)
+      const coreGroup = new THREE.Group();
+      const innerGeo = new THREE.OctahedronGeometry(1.65, 1);
+      const innerMat = new THREE.MeshStandardMaterial({
+        color: th.primary,
+        emissive: th.primary,
+        emissiveIntensity: 0.45,
+        roughness: 0.15,
+        metalness: 0.8,
+        flatShading: true
+      });
+      sanctuaryCore = new THREE.Mesh(innerGeo, innerMat);
+      coreGroup.add(sanctuaryCore);
+
+      // Золотая каркасная сфера вокруг ядра
+      const wireGeo = new THREE.IcosahedronGeometry(2.15, 1);
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: th.gold,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.35
+      });
+      const wireMesh = new THREE.Mesh(wireGeo, wireMat);
+      coreGroup.add(wireMesh);
+
+      // Вращающиеся астролябии (кольца света)
+      const rMat1 = new THREE.MeshStandardMaterial({ color: th.gold, emissive: th.gold, emissiveIntensity: 0.3, roughness: 0.2, metalness: 0.9 });
+      const rMat2 = new THREE.MeshStandardMaterial({ color: th.secondary, emissive: th.secondary, emissiveIntensity: 0.4, roughness: 0.2 });
+
+      ring1 = new THREE.Mesh(new THREE.TorusGeometry(3.1, 0.045, 16, 100), rMat1);
+      ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.8, 0.035, 16, 100), rMat2);
+      ring3 = new THREE.Mesh(new THREE.TorusGeometry(4.5, 0.025, 16, 100), rMat1);
+
+      ring1.rotation.x = Math.PI / 3;
+      ring2.rotation.y = Math.PI / 4;
+      ring3.rotation.x = -Math.PI / 2.4;
+
+      coreGroup.add(ring1, ring2, ring3);
+      coreGroup.position.set(0, 1.8, 0);
+      scene.add(coreGroup);
+
+      // 2. Зеркальная энергетическая гладь под оранжереей
+      const gridGeo = new THREE.RingGeometry(2.5, 22, 64, 8);
+      const gridMat = new THREE.MeshBasicMaterial({
+        color: th.primary,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.11
+      });
+      waterGrid = new THREE.Mesh(gridGeo, gridMat);
+      waterGrid.rotation.x = -Math.PI / 2;
+      waterGrid.position.y = -2.2;
+      scene.add(waterGrid);
+
+      // 3. Поле из 900 парящих биолюминесцентных светлячков-звёзд
+      const pCount = 900;
+      const pGeo = new THREE.BufferGeometry();
+      const positions = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        const r = 4 + Math.random() * 28;
+        const theta = Math.random() * Math.PI * 2;
+        const y = -3 + Math.random() * 18;
+        positions[i * 3] = Math.cos(theta) * r;
+        positions[i * 3 + 1] = y;
+        positions[i * 3 + 2] = Math.sin(theta) * r;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const pMat = new THREE.PointsMaterial({
+        color: th.gold,
+        size: 0.16,
+        transparent: true,
+        opacity: 0.75
+      });
+      starParticles = new THREE.Points(pGeo, pMat);
+      scene.add(starParticles);
+
+      // 4. Создаём 10 3D-кристаллов для 10 слов дня
+      build10WordOrbs();
+
+      // Интерактивное управление мышью и тачем
+      container.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        prevMouse = { x: e.clientX, y: e.clientY };
+
+        // Проверяем клик по 3D-кристаллу слова
+        mouseVec.x = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseVec.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(mouseVec, camera);
+        const coreMeshes = wordOrbMeshes.map(o => o.crystal);
+        const hits = raycaster.intersectObjects(coreMeshes, false);
+        if (hits.length > 0) {
+          const idx = hits[0].object.userData.wordIndex;
+          if (typeof idx === 'number') {
+            selectWordByIndex(idx, true);
+          }
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevMouse.x;
+        const dy = e.clientY - prevMouse.y;
+        prevMouse = { x: e.clientX, y: e.clientY };
+        orbitAngle -= dx * 0.006;
+        orbitElevation = Math.max(0.12, Math.min(1.15, orbitElevation + dy * 0.005));
+      });
+
+      window.addEventListener('pointerup', () => {
+        isDragging = false;
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      requestAnimationFrame(animateSanctuary);
+    }
+
+    function build10WordOrbs() {
+      wordOrbMeshes.forEach(o => scene.remove(o.group));
+      wordOrbMeshes.length = 0;
+
+      const radius = 9.2;
+      for (let i = 0; i < 10; i++) {
+        const angle = (i / 10) * Math.PI * 2;
+        const x = Math.cos(angle) * radius;
+        const z = Math.sin(angle) * radius;
+        const y = 0.6 + Math.sin(i * 1.4) * 1.1;
+
+        const group = new THREE.Group();
+        group.position.set(x, y, z);
+
+        // Главный кристалл слова
+        const crystalGeo = new THREE.OctahedronGeometry(0.78, 0);
+        const crystalMat = new THREE.MeshStandardMaterial({
+          color: 0x38bdf8,
+          emissive: 0x38bdf8,
+          emissiveIntensity: 0.35,
+          roughness: 0.15,
+          metalness: 0.7,
+          flatShading: true
+        });
+        const crystal = new THREE.Mesh(crystalGeo, crystalMat);
+        crystal.userData.wordIndex = i;
+        group.add(crystal);
+
+        // Внешний лепестковый ореол (раскрывается по мере запоминания слова!)
+        const haloGeo = new THREE.TorusGeometry(1.18, 0.035, 12, 48);
+        const haloMat = new THREE.MeshBasicMaterial({
+          color: 0xfcd34d,
+          transparent: true,
+          opacity: 0.35
+        });
+        const halo = new THREE.Mesh(haloGeo, haloMat);
+        halo.rotation.x = Math.PI / 2;
+        group.add(halo);
+
+        // Луч связи от кристалла слова к Центральному Ядру Памяти
+        const beamPoints = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(-x, 1.8 - y, -z)];
+        const beamGeo = new THREE.BufferGeometry().setFromPoints(beamPoints);
+        const beamMat = new THREE.LineBasicMaterial({
+          color: 0x34d399,
+          transparent: true,
+          opacity: 0.08
+        });
+        const beamLine = new THREE.Line(beamGeo, beamMat);
+        group.add(beamLine);
+
+        scene.add(group);
+        wordOrbMeshes.push({
+          group,
+          crystal,
+          halo,
+          beamLine,
+          baseY: y,
+          angle,
+          pulseScale: 1
+        });
+      }
+
+      update3DOrbsVisuals();
+    }
+
+    function trigger3DBloomPulse(idx) {
+      const orb = wordOrbMeshes[idx];
+      if (orb) orb.pulseScale = 1.85;
+    }
+
+    function update3DOrbsVisuals() {
+      const th = THEMES[currentThemeKey];
+      const words = WORD_DAYS[state.dayIndex].words;
+
+      wordOrbMeshes.forEach((orb, idx) => {
+        const w = words[idx];
+        if (!w) return;
+        const m = getWordMastery(w);
+        const isSelected = idx === state.selectedWordIdx;
+
+        // Если слово полностью освоено (4/4) — кристалл горит изумрудно-золотым и пускает яркий луч в Ядро
+        if (m >= 4) {
+          orb.crystal.material.color.setHex(th.mastered);
+          orb.crystal.material.emissive.setHex(th.mastered);
+          orb.crystal.material.emissiveIntensity = 0.75;
+          orb.beamLine.material.opacity = 0.65;
+          orb.beamLine.material.color.setHex(th.mastered);
+        } else if (isSelected) {
+          orb.crystal.material.color.setHex(th.gold);
+          orb.crystal.material.emissive.setHex(th.gold);
+          orb.crystal.material.emissiveIntensity = 0.7;
+          orb.beamLine.material.opacity = 0.35;
+          orb.beamLine.material.color.setHex(th.gold);
+        } else {
+          orb.crystal.material.color.setHex(th.primary);
+          orb.crystal.material.emissive.setHex(th.primary);
+          orb.crystal.material.emissiveIntensity = 0.25 + m * 0.12;
+          orb.beamLine.material.opacity = 0.08 + m * 0.1;
+          orb.beamLine.material.color.setHex(th.primary);
+        }
+
+        const targetScale = 0.85 + m * 0.12 + (isSelected ? 0.22 : 0);
+        orb.crystal.scale.setScalar(targetScale);
+        orb.halo.scale.setScalar(0.8 + m * 0.18);
+        orb.halo.material.opacity = isSelected ? 0.85 : (0.2 + m * 0.15);
+      });
+    }
+
+    function animateSanctuary(time) {
+      const t = time * 0.001;
+
+      // Вращение Центрального Хрустального Ядра и колец астролябии
+      if (sanctuaryCore) {
+        sanctuaryCore.rotation.y = t * 0.45;
+        sanctuaryCore.rotation.x = Math.sin(t * 0.6) * 0.2;
+        ring1.rotation.z = t * 0.35;
+        ring2.rotation.x = t * 0.28;
+        ring3.rotation.y = -t * 0.4;
+      }
+
+      if (starParticles) {
+        starParticles.rotation.y = t * 0.04;
+      }
+
+      if (waterGrid) {
+        waterGrid.rotation.z = -t * 0.05;
+      }
+
+      // Парение 10 кристаллов слов
+      wordOrbMeshes.forEach((orb, i) => {
+        orb.group.position.y = orb.baseY + Math.sin(t * 1.7 + i * 0.8) * 0.28;
+        orb.crystal.rotation.y = t * 0.8 + i;
+        orb.halo.rotation.z = t * 0.6;
+        if (orb.pulseScale > 1.001) {
+          orb.pulseScale += (1 - orb.pulseScale) * 0.08;
+          orb.group.scale.setScalar(orb.pulseScale);
+        }
+      });
+
+      // Автоматическое плавное кружение камеры в режиме Созерцания или мягкий фокус на выбранном слове
+      if (state.zenMode && !isDragging) {
+        orbitAngle += 0.0022;
+      }
+
+      const dist = state.zenMode ? 17.5 : 19.5;
+      cameraGoal.x = Math.sin(orbitAngle) * Math.cos(orbitElevation) * dist;
+      cameraGoal.y = Math.sin(orbitElevation) * dist + 1.5;
+      cameraGoal.z = Math.cos(orbitAngle) * Math.cos(orbitElevation) * dist;
+
+      camera.position.lerp(cameraGoal, 0.06);
+
+      // Сдвигаем точку взгляда чуть правее в обычном режиме, чтобы 3D-святилище было идеально видно слева/в центре
+      const targetOffsetX = (state.zenMode || window.innerWidth < 900) ? 0 : 2.3;
+      cameraLookTarget.lerp(new THREE.Vector3(targetOffsetX, 0.8, 0), 0.06);
+      camera.lookAt(cameraLookTarget);
+
+      renderer.render(scene, camera);
+      update2DProjectedLabels();
+      requestAnimationFrame(animateSanctuary);
+    }
+
+    // Проекция 2D-меток с английскими словами прямо над 3D-кристаллами
+    function update2DProjectedLabels() {
+      const container = document.getElementById('labels-layer');
+      const words = WORD_DAYS[state.dayIndex].words;
+      const halfW = window.innerWidth / 2;
+      const halfH = window.innerHeight / 2;
+
+      let html = '';
+      wordOrbMeshes.forEach((orb, idx) => {
+        const w = words[idx];
+        if (!w) return;
+        const pos = orb.group.position.clone();
+        pos.y += 1.25;
+        pos.project(camera);
+        if (pos.z > 1) return;
+
+        const sx = (pos.x * halfW) + halfW;
+        const sy = -(pos.y * halfH) + halfH;
+        const m = getWordMastery(w);
+        const isCurrent = idx === state.selectedWordIdx;
+
+        html += `
+          <div class="orb-label ${isCurrent ? 'active' : ''} ${m >= 4 ? 'mastered' : ''}"
+               style="left:${sx}px; top:${sy}px;"
+               onclick="selectWordByIndex(${idx}, true)">
+            <span class="orb-dot" style="background:${m >= 4 ? '#34d399' : (isCurrent ? '#fcd34d' : 'var(--accent)')}"></span>
+            <span>${w.en}</span>
+            <span style="opacity:0.7; font-size:0.7rem;">${state.zenMode ? '— ' + w.ru : (m + '/4')}</span>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    /***************************************************************************
+     * 6. ПЕРЕКЛЮЧЕНИЕ СЛОВ, ДНЕЙ, ТЕМ И 4 МЕТОДОВ ОБУЧЕНИЯ
+     ***************************************************************************/
+    window.selectWordByIndex = function(idx, autoSpeak = false) {
+      const words = WORD_DAYS[state.dayIndex].words;
+      if (!words[idx]) return;
+      state.selectedWordIdx = idx;
+      state.assembledLetters = [];
+      state.usedShardIndices = [];
+
+      // Плавно поворачиваем 3D-камеру лицом к выбранному кристаллу
+      const orb = wordOrbMeshes[idx];
+      if (orb) {
+        orbitAngle = Math.atan2(orb.group.position.x, orb.group.position.z) + 0.25;
+      }
+
+      Sound.chimeClick();
+      if (autoSpeak) {
+        speakWord(words[idx].en);
+      }
+      update3DOrbsVisuals();
+      renderAllUI();
+    };
+
+    function setAtmosphereTheme(themeKey) {
+      if (!THEMES[themeKey]) return;
+      currentThemeKey = themeKey;
+      const th = THEMES[themeKey];
+
+      document.documentElement.style.setProperty('--accent', th.cssAccent);
+      document.documentElement.style.setProperty('--secondary', th.cssSecondary);
+
+      if (scene) {
+        scene.background.setHex(th.bg);
+        scene.fog.color.setHex(th.fog);
+        scene.userData.coreLight.color.setHex(th.primary);
+        scene.userData.rimLight.color.setHex(th.secondary);
+        sanctuaryCore.material.color.setHex(th.primary);
+        sanctuaryCore.material.emissive.setHex(th.primary);
+        waterGrid.material.color.setHex(th.primary);
+      }
+      update3DOrbsVisuals();
+      Sound.chimeClick();
+    }
+
+    function renderDaySelector() {
+      const el = document.getElementById('day-buttons');
+      el.innerHTML = WORD_DAYS.map((d, i) => `
+        <button class="chip-btn ${i === state.dayIndex ? 'active' : ''}" onclick="switchDay(${i})">
+          День ${i + 1}
+        </button>
+      `).join('');
+    }
+
+    window.switchDay = function(dIdx) {
+      state.dayIndex = dIdx;
+      state.selectedWordIdx = 0;
+      state.assembledLetters = [];
+      state.usedShardIndices = [];
+      Sound.chimeBloom();
+      update3DOrbsVisuals();
+      renderAllUI();
+    };
+
+    function renderWordListLeft() {
+      const panel = document.getElementById('word-list-panel');
+      const dayObj = WORD_DAYS[state.dayIndex];
+      let masteredCount = 0;
+
+      const rowsHtml = dayObj.words.map((w, idx) => {
+        const m = getWordMastery(w);
+        if (m >= 4) masteredCount++;
+        const pips = [1, 2, 3, 4].map(lvl => `<span class="pip ${m >= lvl ? 'filled' : ''}"></span>`).join('');
+        return `
+          <div class="word-row ${idx === state.selectedWordIdx ? 'current' : ''}" onclick="selectWordByIndex(${idx}, true)">
+            <div>
+              <div style="font-weight:800; font-size:0.9rem;">${idx + 1}. ${w.en}</div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">${w.ru}</div>
+            </div>
+            <div class="mastery-pips" title="Уровень освоения: ${m}/4">${pips}</div>
+          </div>
+        `;
+      }).join('');
+
+      panel.innerHTML = `
+        <div style="font-size:0.78rem; font-weight:800; color:var(--gold); letter-spacing:0.6px; padding-bottom:6px; border-bottom:1px solid rgba(255,255,255,0.1);">
+          ✦ ${dayObj.dayTitle.toUpperCase()}
+        </div>
+        ${rowsHtml}
+      `;
+
+      document.getElementById('mastery-counter').textContent = `${masteredCount} / ${dayObj.words.length}`;
+      document.getElementById('mastery-bar').style.width = `${Math.round((masteredCount / dayObj.words.length) * 100)}%`;
+    }
+
+    function renderStudyDock() {
+      const dock = document.getElementById('study-dock');
+      const words = WORD_DAYS[state.dayIndex].words;
+      const word = words[state.selectedWordIdx];
+      const mastery = getWordMastery(word);
+
+      const tabsHtml = `
+        <div class="method-tabs">
+          <button class="m-tab ${state.methodTab === 0 ? 'active' : ''}" onclick="switchMethodTab(0)">1. Образ</button>
+          <button class="m-tab ${state.methodTab === 1 ? 'active' : ''}" onclick="switchMethodTab(1)">2. Контекст</button>
+          <button class="m-tab ${state.methodTab === 2 ? 'active' : ''}" onclick="switchMethodTab(2)">3. Сборка</button>
+          <button class="m-tab ${state.methodTab === 3 ? 'active' : ''}" onclick="switchMethodTab(3)">4. Блиц</button>
+        </div>
+      `;
+
+      let contentHtml = '';
+
+      // МЕТОД 1: ГЛУБОКИЙ МНЕМО-ОБРАЗ + АУДИО + ПРИМЕР
+      if (state.methodTab === 0) {
+        contentHtml = `
+          <div class="word-hero">
+            <div class="word-en">${word.en}</div>
+            <div class="word-ipa">
+              <span>${word.ipa}</span>
+              <button class="speak-btn" onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 0.95)">🔊 Произнести</button>
+              <button class="speak-btn" onclick="speakWord('${word.en.replace(/'/g, "\\'")}', 0.65)">🐢 Медленно</button>
+            </div>
+            <div class="word-ru">${word.ru}</div>
+          </div>
+
+          <div class="mnemonic-box">
+            <div class="mnemonic-title">🧠 Мнемонический ключ (Ассоциация)</div>
+            <div>${word.mnemonic}</div>
+          </div>
+
+          <div class="example-box" onclick="speakWord('${word.example.replace(/'/g, "\\'")}', 0.92)" style="cursor:pointer;" title="Нажмите, чтобы прослушать фразу">
+            <div style="font-weight:700; color:#fff;">“${word.example}” 🔊</div>
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">${word.exampleRu}</div>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:4px;">
+            <button class="chip-btn" style="flex:1; justify-content:center; padding:12px;" onclick="nextWordInCircle()">
+              Следующий кристалл →
+            </button>
+            <button class="action-btn" style="flex:1.4;" onclick="completeStage1()">
+              ✨ Запомнил образ (+Импульс)
+            </button>
+          </div>
+        `;
+      }
+
+      // МЕТОД 2: ЖИВОЙ КОНТЕКСТ (ЗАПОЛНЕНИЕ ПРОПУСКА В ПРЕДЛОЖЕНИИ)
+      else if (state.methodTab === 1) {
+        const maskedSentence = word.example.replace(new RegExp(word.en, 'gi'), '_____');
+        const options = buildQuizOptions(words, state.selectedWordIdx, 'en');
+
+        contentHtml = `
+          <div style="font-size:0.8rem; color:var(--secondary); font-weight:800; text-transform:uppercase;">
+            Метод 2: Погружение в контекст
+          </div>
+          <div class="example-box" style="font-size:1.02rem; padding:15px;">
+            <div style="font-weight:800; color:#fff;">“${maskedSentence}”</div>
+            <div style="font-size:0.82rem; color:var(--gold); margin-top:6px;">${word.exampleRu}</div>
+          </div>
+          <div style="font-size:0.82rem; color:var(--text-muted);">
+            Выберите кристалл, который идеально подходит по смыслу:
+          </div>
+          <div class="quiz-options">
+            ${options.map(opt => `
+              <button class="quiz-opt" onclick="checkContextAnswer(this, '${opt.en.replace(/'/g, "\\'")}')">
+                <b>${opt.en}</b> <span style="opacity:0.65; font-size:0.8rem;">(${opt.ipa})</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // МЕТОД 3: ТАКТИЛЬНАЯ СБОРКА СЛОВА ИЗ СВЕТОВЫХ БУКВ
+      else if (state.methodTab === 2) {
+        const targetUpper = word.en.toUpperCase();
+        if (!state.shuffledChars || state.shuffledForWord !== word.en) {
+          state.shuffledForWord = word.en;
+          state.shuffledChars = targetUpper.split('').map((ch, idx) => ({ ch, idx }))
+            .sort(() => Math.random() - 0.5);
+          state.assembledLetters = [];
+          state.usedShardIndices = [];
+        }
+
+        const assembledStr = state.assembledLetters.join('');
+        const shardsHtml = state.shuffledChars.map((item, sIdx) => {
+          const used = state.usedShardIndices.includes(sIdx);
+          return `
+            <button class="letter-shard" ${used ? 'disabled' : ''} onclick="pickLetterShard(${sIdx}, '${item.ch}')">
+              ${item.ch}
+            </button>
+          `;
+        }).join('');
+
+        contentHtml = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.8rem; color:var(--secondary); font-weight:800; text-transform:uppercase;">
+              Метод 3: Сборка слова из света
+            </span>
+            <button class="speak-btn" onclick="speakWord('${word.en.replace(/'/g, "\\'")}')">🔊 Подсказка звуком</button>
+          </div>
+
+          <div style="text-align:center; padding:6px 0;">
+            <div style="font-size:1.25rem; font-weight:800; color:var(--gold);">${word.ru}</div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">${word.mnemonic}</div>
+          </div>
+
+          <div class="assembled-slot">${assembledStr || '• • •'}</div>
+
+          <div class="letters-pool">${shardsHtml}</div>
+
+          <div style="display:flex; justify-content:space-between; margin-top:6px;">
+            <button class="chip-btn" onclick="resetShards()">↺ Сбросить буквы</button>
+            <button class="chip-btn" onclick="nextWordInCircle()">Пропустить →</button>
+          </div>
+        `;
+      }
+
+      // МЕТОД 4: НЕЙРО-БЛИЦ (МГНОВЕННЫЙ ВЫБОР ПЕРЕВОДА ПО ЗВУКУ И СЛОВУ)
+      else if (state.methodTab === 3) {
+        const options = buildQuizOptions(words, state.selectedWordIdx, 'ru');
+
+        contentHtml = `
+          <div style="font-size:0.8rem; color:var(--emerald); font-weight:800; text-transform:uppercase;">
+            Метод 4: Финальный Нейро-Блиц (Закрепление 4/4)
+          </div>
+
+          <div class="word-hero">
+            <div class="word-en">${word.en}</div>
+            <div class="word-ipa">
+              <span>${word.ipa}</span>
+              <button class="speak-btn" onclick="speakWord('${word.en.replace(/'/g, "\\'")}')">🔊 Слушать</button>
+            </div>
+          </div>
+
+          <div class="quiz-options">
+            ${options.map(opt => `
+              <button class="quiz-opt" onclick="checkBlitzAnswer(this, '${opt.en.replace(/'/g, "\\'")}')">
+                ${opt.ru}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      dock.innerHTML = tabsHtml + contentHtml;
+    }
+
+    window.switchMethodTab = function(tabIdx) {
+      state.methodTab = tabIdx;
+      Sound.chimeClick();
+      renderStudyDock();
+    };
+
+    window.completeStage1 = function() {
+      const words = WORD_DAYS[state.dayIndex].words;
+      incrementWordMastery(words[state.selectedWordIdx], 1);
+      state.methodTab = 1; // Плавно переводим на следующий этап — Контекст
+      renderStudyDock();
+    };
+
+    window.nextWordInCircle = function() {
+      const words = WORD_DAYS[state.dayIndex].words;
+      const nextIdx = (state.selectedWordIdx + 1) % words.length;
+      selectWordByIndex(nextIdx, true);
+    };
+
+    function buildQuizOptions(words, correctIdx, modeKey) {
+      const correct = words[correctIdx];
+      const others = words.filter((_, i) => i !== correctIdx).sort(() => Math.random() - 0.5).slice(0, 3);
+      return [correct, ...others].sort(() => Math.random() - 0.5);
+    }
+
+    window.checkContextAnswer = function(btnEl, chosenEn) {
+      const words = WORD_DAYS[state.dayIndex].words;
+      const current = words[state.selectedWordIdx];
+      if (chosenEn === current.en) {
+        btnEl.classList.add('correct');
+        speakWord(current.en);
+        incrementWordMastery(current, 2);
+        setTimeout(() => {
+          state.methodTab = 2;
+          renderStudyDock();
+        }, 700);
+      } else {
+        btnEl.classList.add('wrong');
+        Sound.note(190, 0.4, 0.08, 'sawtooth');
+      }
+    };
+
+    window.pickLetterShard = function(shardIdx, charStr) {
+      const words = WORD_DAYS[state.dayIndex].words;
+      const current = words[state.selectedWordIdx];
+      const targetUpper = current.en.toUpperCase();
+
+      const expectedChar = targetUpper[state.assembledLetters.length];
+      if (charStr === expectedChar) {
+        state.assembledLetters.push(charStr);
+        state.usedShardIndices.push(shardIdx);
+        Sound.note(440 + state.assembledLetters.length * 45, 0.35, 0.06, 'sine');
+        renderStudyDock();
+
+        if (state.assembledLetters.join('') === targetUpper) {
+          speakWord(current.en);
+          incrementWordMastery(current, 3);
+          setTimeout(() => {
+            state.methodTab = 3;
+            renderStudyDock();
+          }, 750);
+        }
+      } else {
+        Sound.note(210, 0.3, 0.07, 'triangle');
+      }
+    };
+
+    window.resetShards = function() {
+      state.assembledLetters = [];
+      state.usedShardIndices = [];
+      renderStudyDock();
+    };
+
+    window.checkBlitzAnswer = function(btnEl, chosenEn) {
+      const words = WORD_DAYS[state.dayIndex].words;
+      const current = words[state.selectedWordIdx];
+      if (chosenEn === current.en) {
+        btnEl.classList.add('correct');
+        speakWord(current.en);
+        incrementWordMastery(current, 4);
+        setTimeout(() => {
+          state.methodTab = 0;
+          nextWordInCircle();
+        }, 850);
+      } else {
+        btnEl.classList.add('wrong');
+        Sound.note(190, 0.4, 0.08, 'sawtooth');
+      }
+    };
+
+    function renderAllUI() {
+      renderDaySelector();
+      renderWordListLeft();
+      renderStudyDock();
+    }
+
+    /***************************************************************************
+     * 7. СОБЫТИЯ ВЕРХНЕЙ ПАНЕЛИ, ZEN-РЕЖИМ И ДОБАВЛЕНИЕ СВОИХ СЛОВ
+     ***************************************************************************/
+    document.querySelectorAll('.t-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        setAtmosphereTheme(dot.getAttribute('data-theme'));
+      });
+    });
+
+    document.getElementById('btn-ambient-music').addEventListener('click', () => {
+      Sound.toggleAmbient();
+    });
+
+    document.getElementById('btn-zen-mode').addEventListener('click', () => {
+      state.zenMode = !state.zenMode;
+      const uiRoot = document.getElementById('ui-root');
+      const zenBtn = document.getElementById('btn-zen-mode');
+      if (state.zenMode) {
+        uiRoot.classList.add('zen-hidden');
+        zenBtn.classList.add('active');
+        zenBtn.textContent = '✨ Вернуть карточки';
+      } else {
+        uiRoot.classList.remove('zen-hidden');
+        zenBtn.classList.remove('active');
+        zenBtn.textContent = '👁️ Созерцание';
+      }
+      Sound.chimeClick();
+    });
+
+    // Модальное окно добавления своего слова
+    const modal = document.getElementById('custom-modal');
+    document.getElementById('btn-open-custom').onclick = () => {
+      modal.style.display = 'flex';
+    };
+    document.getElementById('btn-close-custom').onclick = () => {
+      modal.style.display = 'none';
+    };
+    document.getElementById('btn-save-custom').onclick = () => {
+      const en = document.getElementById('c-en').value.trim();
+      const ipa = document.getElementById('c-ipa').value.trim() || '/.../';
+      const ru = document.getElementById('c-ru').value.trim();
+      const mnemonic = document.getElementById('c-mnemo').value.trim() || 'Представьте яркий живой образ этого слова в движении.';
+      const example = document.getElementById('c-ex').value.trim() || `${en} inspires my daily journey.`;
+
+      if (!en || !ru) return;
+
+      const dayWords = WORD_DAYS[state.dayIndex].words;
+      // Заменяем текущее выбранное слово или добавляем в созвездие
+      dayWords[state.selectedWordIdx] = {
+        en,
+        ipa,
+        ru,
+        mnemonic,
+        example,
+        exampleRu: ru
+      };
+
+      modal.style.display = 'none';
+      Sound.chimeBloom();
+      update3DOrbsVisuals();
+      renderAllUI();
+    };
+
+    // Запуск 3D-оранжереи и интерфейса
+    init3DSanctuary();
+    renderAllUI();
+  </script>
+</body>
+</html>
