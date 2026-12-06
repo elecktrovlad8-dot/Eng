@@ -152,34 +152,20 @@
       border: 1px solid transparent;
     }
 
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
     .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 7px; }
     .btn-xs { padding: 4px 8px; font-size: 11.5px; border-radius: 6px; }
 
-    .btn-gold {
-      background: var(--gold);
-      color: #14161a;
-    }
+    .btn-gold { background: var(--gold); color: #14161a; }
     .btn-gold:hover:not(:disabled) { background: #f2b732; transform: translateY(-1px); }
 
-    .btn-dark {
-      background: var(--dark);
-      color: #fff;
-    }
+    .btn-dark { background: var(--dark); color: #fff; }
     .btn-dark:hover:not(:disabled) { background: var(--dark-hover); }
 
-    .btn-outline {
-      background: var(--surface);
-      border-color: var(--border-strong);
-      color: var(--text);
-    }
+    .btn-outline { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
     .btn-outline:hover:not(:disabled) { background: var(--surface-2); border-color: #9ca3af; }
 
-    .btn-ghost-light {
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.15);
-    }
+    .btn-ghost-light { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: rgba(255, 255, 255, 0.15); }
     .btn-ghost-light:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); }
 
     .btn-success { background: var(--green); color: #fff; }
@@ -220,11 +206,7 @@
     }
 
     .nav-tab:hover { color: var(--text); background: var(--surface-2); }
-
-    .nav-tab.active {
-      color: var(--text);
-      border-bottom-color: var(--gold);
-    }
+    .nav-tab.active { color: var(--text); border-bottom-color: var(--gold); }
 
     .tab-badge {
       padding: 2px 7px;
@@ -235,15 +217,8 @@
       color: var(--text-muted);
     }
 
-    .nav-tab.active .tab-badge {
-      background: var(--gold-soft);
-      color: var(--gold-dark);
-    }
-
-    .tab-badge.alert {
-      background: var(--amber-bg);
-      color: var(--amber);
-    }
+    .nav-tab.active .tab-badge { background: var(--gold-soft); color: var(--gold-dark); }
+    .tab-badge.alert { background: var(--amber-bg); color: var(--amber); }
 
     /* ===== MAIN CONTAINER ===== */
     .container {
@@ -294,10 +269,7 @@
       letter-spacing: -0.02em;
     }
 
-    .kpi-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); }
 
     .kpi-card.gold-accent { border-top: 3px solid var(--gold); }
     .kpi-card.green-accent { border-top: 3px solid var(--green); }
@@ -334,10 +306,7 @@
       transition: border-color var(--transition), background var(--transition);
     }
 
-    .search-box input:focus {
-      border-color: var(--gold-dark);
-      background: #fff;
-    }
+    .search-box input:focus { border-color: var(--gold-dark); background: #fff; }
 
     .search-icon {
       position: absolute;
@@ -431,12 +400,7 @@
       position: relative;
     }
 
-    .item-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .item-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .item-thumb:hover::after {
       content: "🔍";
@@ -741,6 +705,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
     .fin-row {
@@ -750,8 +715,23 @@
       padding: 9px 0;
       border-bottom: 1px dashed var(--border);
       font-size: 14px;
+      gap: 12px;
     }
     .fin-row:last-child { border-bottom: none; }
+
+    .flat-scale-note {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--gold-soft);
+      border: 1px solid #f5d07a;
+      font-size: 12.5px;
+      color: #6b4c05;
+      font-weight: 600;
+    }
 
     /* ===== MODALS ===== */
     .modal-backdrop {
@@ -839,11 +819,7 @@
     .form-group { display: flex; flex-direction: column; gap: 5px; }
     .form-group.full { grid-column: 1 / -1; }
 
-    .form-label {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #374151;
-    }
+    .form-label { font-size: 12.5px; font-weight: 700; color: #374151; }
 
     .photo-upload-box {
       display: flex;
@@ -882,7 +858,7 @@
 
     .serial-editor-row {
       display: grid;
-      grid-template-columns: 44px 1.2fr 1fr 1fr 1.3fr auto;
+      grid-template-columns: 44px 1.2fr 0.95fr 0.95fr 1.2fr auto;
       gap: 8px;
       align-items: center;
       padding: 8px;
@@ -903,6 +879,7 @@
       cursor: pointer;
       font-size: 15px;
       position: relative;
+      flex-shrink: 0;
     }
     .unit-photo-mini img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -935,11 +912,7 @@
       gap: 8px;
     }
 
-    .picker-serials {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .picker-serials { display: flex; flex-wrap: wrap; gap: 6px; }
 
     .pick-chip {
       display: inline-flex;
@@ -1003,7 +976,7 @@
       box-shadow: var(--shadow-lg);
       font-size: 13.5px;
       font-weight: 500;
-      max-width: 360px;
+      max-width: 380px;
       animation: fadeIn 0.2s ease;
     }
 
@@ -1023,21 +996,31 @@
 
     /* ===== PRINT STYLES ===== */
     @media print {
+      @page { size: A4 landscape; margin: 12mm; }
       .topbar, .nav-wrap, .no-print, #toast-container, .modal-backdrop { display: none !important; }
       body { background: #fff; }
       .container { max-width: 100%; padding: 0; }
       .tab-panel { display: none !important; }
       #tab-reports { display: block !important; }
-      .table-card { box-shadow: none; border: 1px solid #000; }
+      .table-card { box-shadow: none; border: 1px solid #333; }
       table.data-table th, table.data-table td { border: 1px solid #ccc; padding: 6px 8px; font-size: 11px; }
     }
 
     @media (max-width: 780px) {
       .form-grid { grid-template-columns: 1fr; }
-      .serial-editor-row { grid-template-columns: 40px 1fr 1fr; }
+      .serial-editor-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      .serial-editor-row input, .serial-editor-row select {
+        flex: 1 1 130px;
+        min-width: 120px;
+      }
       .topbar-inner { padding: 10px 14px; }
       .container { padding: 14px; }
       .cards-grid { grid-template-columns: 1fr; }
+      .settings-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -1094,7 +1077,7 @@
   <!-- ===== MAIN CONTENT ===== -->
   <main class="container">
 
-    <!-- KPI SUMMARY BAR (visible on Catalog & Rentals) -->
+    <!-- KPI SUMMARY BAR -->
     <section class="kpi-grid no-print" id="global-kpi-bar">
       <div class="kpi-card gold-accent">
         <div class="kpi-label">Всего единиц техники</div>
@@ -1104,12 +1087,12 @@
       <div class="kpi-card green-accent">
         <div class="kpi-label">На месте (готово к выдаче)</div>
         <div class="kpi-value" id="kpi-avail-units">0</div>
-        <div class="kpi-sub" id="kpi-avail-day-val">0 ₽ / сут потенциал</div>
+        <div class="kpi-sub" id="kpi-avail-day-val">0 ₽ / смена потенциал</div>
       </div>
       <div class="kpi-card amber-accent">
         <div class="kpi-label">Сейчас отдано в аренду</div>
         <div class="kpi-value" id="kpi-rented-units">0</div>
-        <div class="kpi-sub" id="kpi-active-orders">0 активных заказов</div>
+        <div class="kpi-sub" id="kpi-active-orders">0 активных выдач</div>
       </div>
       <div class="kpi-card red-accent">
         <div class="kpi-label">Требуют внимания</div>
@@ -1177,7 +1160,7 @@
       <div class="audit-banner">
         <div>
           <h2>Режим инвентаризации и контроля склада</h2>
-          <p>Отмечайте статус каждой конкретной единицы по серийному номеру, меняйте количество штук, добавляйте фото и комментарии.</p>
+          <p>Отмечайте статус каждой единицы по серийному номеру, управляйте количеством штук, добавляйте фото и распределяйте по точкам: Настолка, ТКС и Склад.</p>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn btn-gold" id="btn-inv-add-item">+ Новый предмет</button>
@@ -1213,16 +1196,17 @@
           <option value="detailed">Детальный реестр (каждый серийный номер)</option>
           <option value="rented_only">Только отданное в аренду сейчас</option>
           <option value="available_only">Только свободное (прайс для клиента)</option>
-          <option value="problems_only">Проблемные позиции (не найдено / ремонт)</option>
+          <option value="problems_only">Проблемные позиции (не найдено / ремонт / 0 ₽)</option>
         </select>
         <select class="select-control" id="rep-location">
           <option value="ALL">Все локации</option>
         </select>
         <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-success" id="btn-export-xls">📥 Скачать Excel (.xls)</button>
+          <button class="btn btn-success" id="btn-export-xlsx">📥 Скачать Excel (.xlsx)</button>
           <button class="btn btn-outline" id="btn-export-csv">📄 Скачать CSV</button>
+          <button class="btn btn-gold" id="btn-export-pdf">📕 Скачать PDF</button>
           <button class="btn btn-outline" id="btn-copy-report">📋 Копировать текст</button>
-          <button class="btn btn-dark" id="btn-print-report">🖨 Печать / PDF</button>
+          <button class="btn btn-dark" id="btn-print-report">🖨 Печать</button>
         </div>
       </div>
 
@@ -1249,32 +1233,29 @@
             <span>💰 Калькулятор выручки и выплат</span>
             <select class="select-control" id="fin-month-select" style="padding:5px 9px; font-size:12.5px;"></select>
           </h3>
-          <div style="margin-bottom:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-            <label style="font-size:13px; font-weight:600;">Шкала комиссии:</label>
-            <select class="select-control" id="set-comm-mode" style="padding:6px 10px;">
-              <option value="flat">Плоская (20% / 25% / 30% со всей суммы)</option>
-              <option value="progressive">Ступенчатая (по порогам 100к / 200к)</option>
-            </select>
+          <div class="flat-scale-note">
+            <span>Плоская шкала:</span>
+            <span>до 100 000 ₽ — 20%</span>
+            <span>•</span>
+            <span>до 200 000 ₽ — 25%</span>
+            <span>•</span>
+            <span>свыше 200 000 ₽ — 30%</span>
           </div>
           <div id="finance-summary-body"></div>
         </div>
 
         <div class="panel-box">
-          <h3>📍 Точки хранения оборудования</h3>
+          <h3>📍 Точки хранения оборудования (3 места)</h3>
           <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
-            Управляйте списком локаций (например: Клуб, Настолка, ТКС, Склад). Они появятся во всех фильтрах и карточках.
+            Вся техника распределена по трём основным точкам хранения. Нажмите «Показать», чтобы сразу открыть список техники в нужной точке.
           </p>
-          <div style="display:flex; gap:8px; margin-bottom:12px;">
-            <input type="text" class="input-control" id="new-location-input" placeholder="Новая точка хранения..." style="flex:1;" />
-            <button class="btn btn-dark" id="btn-add-location">Добавить</button>
-          </div>
-          <div id="locations-list" style="display:flex; flex-direction:column; gap:7px;"></div>
+          <div id="locations-list" style="display:flex; flex-direction:column; gap:9px;"></div>
         </div>
 
         <div class="panel-box">
           <h3>💾 Резервная копия и перенос базы</h3>
           <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
-            Сохраняйте полную копию базы (все предметы, серийники, аренды, настройки и загруженные фото) в один файл, чтобы перенести на другой компьютер или телефон.
+            Полная копия базы (все предметы, серийники, аренды и загруженные фото) сохраняется в один файл для переноса на другой компьютер или телефон.
           </p>
           <div style="display:flex; flex-direction:column; gap:10px;">
             <button class="btn btn-gold" id="btn-backup-export">⬇ Скачать полную резервную копию (.json)</button>
@@ -1343,7 +1324,7 @@
             <div class="photo-upload-box">
               <div class="photo-preview" id="item-photo-preview">📷</div>
               <div style="flex:1;">
-                <div style="font-size:13px; font-weight:600; margin-bottom:4px;">Загрузите фото предмета (автоматически сожмётся без потери чёткости)</div>
+                <div style="font-size:13px; font-weight:600; margin-bottom:4px;">Загрузка фото предмета (автосжатие без потери чёткости)</div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                   <label class="btn btn-sm btn-dark" style="cursor:pointer;">
                     📁 Выбрать фото
@@ -1356,7 +1337,7 @@
           </div>
 
           <div class="form-group full">
-            <label class="form-label" for="item-notes">Комментарий / комплектация / важные заметки</label>
+            <label class="form-label" for="item-notes">Комментарий / комплектация / заметки</label>
             <textarea class="textarea-control" id="item-notes" rows="2" placeholder="Байонет, особенности, дефекты, что идёт в комплекте..."></textarea>
           </div>
 
@@ -1370,7 +1351,7 @@
               </div>
             </div>
             <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
-              Для каждой штуки можно указать свой серийный номер, локацию, статус, комментарий и даже отдельное фото (клик по иконке камеры слева).
+              Для каждой штуки задаётся серийный номер, место хранения, статус, заметка и отдельное фото (клик по иконке камеры слева; правый клик / долгий тап — убрать фото).
             </div>
             <div class="serial-editor-list" id="serial-editor-list"></div>
           </div>
@@ -1410,7 +1391,7 @@
             <input type="text" class="input-control" id="rent-passport" placeholder="Серия и номер или № договора" />
           </div>
           <div class="form-group">
-            <label class="form-label" for="rent-tax">Тип клиента (налог НПД)</label>
+            <label class="form-label" for="rent-tax">Тип клиента (мой налог НПД)</label>
             <select class="select-control" id="rent-tax">
               <option value="4">Физлицо — НПД 4%</option>
               <option value="6">ИП / ООО (юрлицо) — НПД 6%</option>
@@ -1426,14 +1407,14 @@
           </div>
 
           <div class="form-group full">
-            <label class="form-label">Выберите конкретные серийные номера к выдаче *</label>
+            <label class="form-label">Выбор конкретных серийных номеров к выдаче *</label>
             <input type="text" class="input-control" id="rent-picker-search" placeholder="Быстрый поиск техники или серийника..." style="margin-bottom:6px;" />
             <div class="picker-list" id="rent-picker-list"></div>
           </div>
 
           <div class="form-group full">
             <label class="form-label" for="rent-comment">Комментарий к заказу (залог, доставка, договорённости)</label>
-            <textarea class="textarea-control" id="rent-comment" rows="2" placeholder="Например: самовывоз из клуба в 19:00, залог не требуется"></textarea>
+            <textarea class="textarea-control" id="rent-comment" rows="2" placeholder="Например: самовывоз из Настолки в 19:00, залог не требуется"></textarea>
           </div>
         </div>
 
@@ -1509,29 +1490,35 @@
   /* =========================================================
      1. КОНСТАНТЫ И СПРАВОЧНИКИ
      ========================================================= */
-  const DB_NAME = 'ArtRentDB_v1';
+  const DB_NAME = 'ArtRentDB_v2';
   const DB_STORE = 'appState';
   const DB_KEY = 'main';
-  const LS_FALLBACK_KEY = 'ArtRent_Backup_LS_v1';
+  const LEGACY_DB_NAME = 'ArtRentDB_v1';
+  const LS_FALLBACK_KEY = 'ArtRent_Backup_LS_v2';
+  const LS_LEGACY_KEY = 'ArtRent_Backup_LS_v1';
 
-  const DEFAULT_LOCATIONS = [
-    'Клуб (шкаф)',
-    'ТКС',
-    'Настолка',
-    'Склад'
-  ];
+  const FIXED_LOCATIONS = ['Настолка', 'ТКС', 'Склад'];
 
   const STATUS_META = {
-    available: { label: 'На месте', short: 'На месте', badge: 'pill-green', chip: 'available', icon: '🟢' },
-    rented:    { label: 'В аренде', short: 'Отдано',   badge: 'pill-amber', chip: 'rented',    icon: '🟡' },
-    missing:   { label: 'Не найдено', short: 'Нет',    badge: 'pill-red',   chip: 'missing',   icon: '🔴' },
-    repair:    { label: 'В ремонте', short: 'Ремонт',  badge: 'pill-blue',  chip: 'repair',    icon: '🔧' }
+    available: { label: 'На месте',   short: 'На месте', badge: 'pill-green', chip: 'available', icon: '🟢' },
+    rented:    { label: 'В аренде',   short: 'Отдано',   badge: 'pill-amber', chip: 'rented',    icon: '🟡' },
+    missing:   { label: 'Не найдено', short: 'Нет',      badge: 'pill-red',   chip: 'missing',   icon: '🔴' },
+    repair:    { label: 'В ремонте',  short: 'Ремонт',   badge: 'pill-blue',  chip: 'repair',    icon: '🔧' }
   };
+
+  function normalizeLocation(loc) {
+    if (FIXED_LOCATIONS.includes(loc)) return loc;
+    const low = String(loc || '').toLowerCase();
+    if (low.includes('ткс')) return 'ТКС';
+    if (low.includes('склад')) return 'Склад';
+    return 'Настолка';
+  }
 
   /* =========================================================
      2. ПОЛНАЯ БАЗА ИЗ АртРент.xlsx (35 ПОЗИЦИЙ)
      ========================================================= */
   function makeUnits(prefix, count, location, customStatuses = null, customNote = '') {
+    const safeLoc = normalizeLocation(location);
     const units = [];
     for (let i = 1; i <= count; i++) {
       const num = String(i).padStart(2, '0');
@@ -1540,7 +1527,7 @@
         id: 'u_' + prefix.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + num + '_' + Math.random().toString(36).slice(2, 6),
         serial: `${prefix}-${num}`,
         status,
-        location,
+        location: safeLoc,
         note: status === 'missing' ? 'Не найден при первичной сверке (из таблицы)' : customNote,
         photo: '',
         checkedDate: ''
@@ -1553,92 +1540,92 @@
     const raw = [
       {
         id: 'item_bmpcc4k', name: 'Blackmagic Pocket Cinema Camera 4K',
-        category: 'Камеры и оптика', location: 'Клуб (шкаф)', price1: 985, price5: 886,
+        category: 'Камеры и оптика', location: 'Настолка', price1: 985, price5: 886,
         notes: 'Кинокамера 4K. В составе Комплекта BM (с клеткой и спидбустером) цена за комплект — 1 890 ₽/смена (от 5 смен 1 690 ₽). Проверить наличие питания и SSD.',
-        units: makeUnits('BMPCC4K', 2, 'Клуб (шкаф)')
+        units: makeUnits('BMPCC4K', 2, 'Настолка')
       },
       {
         id: 'item_smallrig', name: 'Клетка для BMPCC 4K/6K SmallRig 2203',
-        category: 'Камеры и оптика', location: 'Клуб (шкаф)', price1: 340, price5: 306,
+        category: 'Камеры и оптика', location: 'Настолка', price1: 340, price5: 306,
         notes: 'Защитная клетка для Blackmagic Pocket 4K/6K (входит в Комплект BM).',
-        units: makeUnits('SR2203', 1, 'Клуб (шкаф)')
+        units: makeUnits('SR2203', 1, 'Настолка')
       },
       {
         id: 'item_viltrox', name: 'Переходник Viltrox EF-M2 II спидбустер 0.71x EF / Micro 4/3',
-        category: 'Камеры и оптика', location: 'Клуб (шкаф)', price1: 590, price5: 530,
+        category: 'Камеры и оптика', location: 'Настолка', price1: 590, price5: 530,
         notes: 'Спидбустер для установки объективов Canon EF на BMPCC 4K (входит в Комплект BM).',
-        units: makeUnits('VILTROX', 1, 'Клуб (шкаф)')
+        units: makeUnits('VILTROX', 1, 'Настолка')
       },
       {
         id: 'item_canonrp', name: 'Canon EOS RP Body',
-        category: 'Камеры и оптика', location: 'Клуб (шкаф)', price1: 1400, price5: 1260,
+        category: 'Камеры и оптика', location: 'Настолка', price1: 1400, price5: 1260,
         notes: 'Полнокадровая тушка (байонет RF). Комплект Canon с 1 объективом: 1 760–2 530 ₽. ВАЖНО: проверить наличие переходника RF–EF!',
-        units: makeUnits('CANONRP', 1, 'Клуб (шкаф)')
+        units: makeUnits('CANONRP', 1, 'Настолка')
       },
       {
         id: 'item_batmax', name: 'Аккумулятор BATMAX LP-E17 1040mAh (пара x2)',
-        category: 'Камеры и оптика', location: 'Клуб (шкаф)', price1: 240, price5: 215,
-        notes: 'Цена указана за комплект из 2 шт. По словам Артура всего около 4 аккумуляторов (2 пары). Уточнить при сверке.',
-        units: makeUnits('LPE17-PAIR', 2, 'Клуб (шкаф)')
+        category: 'Камеры и оптика', location: 'Настолка', price1: 240, price5: 215,
+        notes: 'Цена указана за комплект из 2 шт. По словам Артура Амируловича всего около 4 аккумуляторов (2 пары). Уточнить при сверке.',
+        units: makeUnits('LPE17-PAIR', 2, 'Настолка')
       },
       {
         id: 'item_yn50', name: 'Объектив YONGNUO 50mm F/1.8',
-        category: 'Камеры и оптика', location: 'Клуб (шкаф)', price1: 120, price5: 108,
+        category: 'Камеры и оптика', location: 'Настолка', price1: 120, price5: 108,
         notes: 'Байонет EF. Светосильный портретный фикс.',
-        units: makeUnits('YN50', 1, 'Клуб (шкаф)')
+        units: makeUnits('YN50', 1, 'Настолка')
       },
       {
         id: 'item_canon18135', name: 'Объектив Canon 18-135mm f/3.5-5.6 IS',
-        category: 'Камеры и оптика', location: 'Клуб (шкаф)', price1: 890, price5: 800,
+        category: 'Камеры и оптика', location: 'Настолка', price1: 890, price5: 800,
         notes: 'Байонет EF-S. Универсальный зум со стабилизацией.',
-        units: makeUnits('EF18135', 1, 'Клуб (шкаф)')
+        units: makeUnits('EF18135', 1, 'Настолка')
       },
       {
         id: 'item_canon90300', name: 'Объектив Canon 90-300mm f/4.5-5.6 USM',
-        category: 'Камеры и оптика', location: 'Клуб (шкаф)', price1: 390, price5: 350,
+        category: 'Камеры и оптика', location: 'Настолка', price1: 390, price5: 350,
         notes: 'Байонет EF. Телеобъектив.',
-        units: makeUnits('EF90300', 1, 'Клуб (шкаф)')
+        units: makeUnits('EF90300', 1, 'Настолка')
       },
       {
         id: 'item_yn35', name: 'Объектив Yongnuo AF 35mm f/2.0',
-        category: 'Камеры и оптика', location: 'Клуб (шкаф)', price1: 120, price5: 108,
+        category: 'Камеры и оптика', location: 'Настолка', price1: 120, price5: 108,
         notes: 'Байонет EF. Широкоугольный фикс для общих планов и интервью.',
-        units: makeUnits('YN35', 1, 'Клуб (шкаф)')
+        units: makeUnits('YN35', 1, 'Настолка')
       },
       {
         id: 'item_atr3350', name: 'Петличный микрофон OMNI Audio-Technica ATR3350',
-        category: 'Звук', location: 'Клуб (шкаф)', price1: 140, price5: 126,
+        category: 'Звук', location: 'Настолка', price1: 140, price5: 126,
         notes: 'Проводная всенаправленная петличка. Проверять батарейку перед выдачей.',
-        units: makeUnits('ATR3350', 1, 'Клуб (шкаф)')
+        units: makeUnits('ATR3350', 1, 'Настолка')
       },
       {
         id: 'item_behringer', name: 'Аудиоинтерфейс Behringer U-PHORIA UMC404HD',
-        category: 'Звук', location: 'Клуб (шкаф)', price1: 500, price5: 450,
+        category: 'Звук', location: 'Настолка', price1: 500, price5: 450,
         notes: '4-канальная звуковая карта с фантомным питанием 48В для подкастов и концертов.',
-        units: makeUnits('UMC404', 1, 'Клуб (шкаф)')
+        units: makeUnits('UMC404', 1, 'Настолка')
       },
       {
         id: 'item_djimic3', name: 'Радиосистема DJI Mic 3 (2 TX + 1 RX)',
-        category: 'Звук', location: 'Клуб (шкаф)', price1: 850, price5: 765,
+        category: 'Звук', location: 'Настолка', price1: 850, price5: 765,
         notes: '2 передатчика + приёмник + зарядный кейс. Проверять наличие ветрозащит и кабелей.',
-        units: makeUnits('DJIMIC3', 1, 'Клуб (шкаф)')
+        units: makeUnits('DJIMIC3', 1, 'Настолка')
       },
       {
         id: 'item_akgc1000s', name: 'Конденсаторный микрофон AKG C1000S',
-        category: 'Звук', location: 'Клуб (шкаф)', price1: 1490, price5: 1340,
-        notes: 'Уточнить у Артура: цена 1 490 ₽ за 1 шт. или за комплект из 4 шт. Проверить XLR-кабели.',
-        units: makeUnits('AKGC1000', 4, 'Клуб (шкаф)')
+        category: 'Звук', location: 'Настолка', price1: 1490, price5: 1340,
+        notes: 'Уточнить у Артура Амируловича: цена 1 490 ₽ за 1 шт. или за комплект из 4 шт. Проверить XLR-кабели.',
+        units: makeUnits('AKGC1000', 4, 'Настолка')
       },
       {
         id: 'item_pop', name: 'Pop-фильтр для микрофона',
-        category: 'Звук', location: 'Клуб (шкаф)', price1: 240, price5: 216,
+        category: 'Звук', location: 'Настолка', price1: 240, price5: 216,
         notes: '2 штуки в наличии.',
-        units: makeUnits('POP', 2, 'Клуб (шкаф)')
+        units: makeUnits('POP', 2, 'Настолка')
       },
       {
         id: 'item_mic_stands', name: 'Стойка для микрофона (2 крепления)',
         category: 'Звук (стойки и крепления)', location: 'ТКС', price1: 590, price5: 530,
-        notes: 'Габарит — хранение в ТКС (бронь за 24ч). Всего 20 шт. Уточнить цену: за 1 стойку или за сет.',
+        notes: 'Габарит — хранение в ТКС (бронь за 24ч). Всего 20 шт. Уточнить у Артура Амируловича цену: за 1 стойку или за сет.',
         units: makeUnits('MSTAND', 20, 'ТКС')
       },
       {
@@ -1649,15 +1636,15 @@
       },
       {
         id: 'item_dual_mount', name: 'Двойное крепление для микрофонов (планка)',
-        category: 'Звук (стойки и крепления)', location: 'Клуб (шкаф)', price1: 150, price5: 135,
+        category: 'Звук (стойки и крепления)', location: 'Настолка', price1: 150, price5: 135,
         notes: 'Планка для установки двух микрофонов на одну стойку. 3 шт.',
-        units: makeUnits('DUALBAR', 3, 'Клуб (шкаф)')
+        units: makeUnits('DUALBAR', 3, 'Настолка')
       },
       {
         id: 'item_clip_holder', name: 'Держатель для микрофона с прищепкой',
-        category: 'Звук (стойки и крепления)', location: 'Клуб (шкаф)', price1: 70, price5: 65,
+        category: 'Звук (стойки и крепления)', location: 'Настолка', price1: 70, price5: 65,
         notes: '1 шт. в наличии.',
-        units: makeUnits('MCLIP', 1, 'Клуб (шкаф)')
+        units: makeUnits('MCLIP', 1, 'Настолка')
       },
       {
         id: 'item_falcon', name: 'Комплект света Falcon Eyes KeyLight 325LED SB5070 KIT',
@@ -1668,44 +1655,44 @@
       {
         id: 'item_boom_stand', name: 'Стойка-журавль 60–110 см + Sand bag',
         category: 'Свет', location: 'ТКС', price1: 290, price5: 260,
-        notes: 'Мешок без наполнения. ВНИМАНИЕ: проверить, отдельный ли это журавль или часть комплекта Falcon Eyes!',
+        notes: 'Мешок без наполнения. ВНИМАНИЕ: проверить, отдельный ли это журавль или часть комплекта Falcon Eyes.',
         units: makeUnits('BOOM', 1, 'ТКС')
       },
       {
         id: 'item_fst402', name: 'Реплика света FST ET-402 Kit',
-        category: 'Свет', location: 'Клуб (шкаф)', price1: 1900, price5: 1700,
+        category: 'Свет', location: 'Настолка', price1: 1900, price5: 1700,
         notes: 'По таблице числится 3 шт., но найдена только 1 шт. Два комплекта помечены как «Не найдено» до ревизии.',
-        units: makeUnits('FST402', 3, 'Клуб (шкаф)', ['available', 'missing', 'missing'])
+        units: makeUnits('FST402', 3, 'Настолка', ['available', 'missing', 'missing'])
       },
       {
         id: 'item_stands_2m', name: 'Стойка 2 метра (для света)',
-        category: 'Свет', location: 'ТКС', price1: 0, price5: 0,
-        notes: 'В исходной таблице цена НЕ УКАЗАНА (0 ₽). Согласовать с Артуром и проставить цену в карточке!',
-        units: makeUnits('LSTAND2M', 4, 'ТКС')
+        category: 'Свет', location: 'Склад', price1: 0, price5: 0,
+        notes: 'В исходной таблице цена НЕ УКАЗАНА (0 ₽). Согласовать с Артуром Амируловичем и проставить цену в карточке!',
+        units: makeUnits('LSTAND2M', 4, 'Склад')
       },
       {
         id: 'item_hama63', name: 'Штатив Hama Star 63',
-        category: 'Стабилизация и штативы', location: 'Клуб (шкаф)', price1: 490, price5: 440,
+        category: 'Стабилизация и штативы', location: 'Настолка', price1: 490, price5: 440,
         notes: '3 штуки в наличии.',
-        units: makeUnits('HAMA63', 3, 'Клуб (шкаф)')
+        units: makeUnits('HAMA63', 3, 'Настолка')
       },
       {
         id: 'item_era_tripod', name: 'Штатив ERA ELT-0361A (35/108 см, до 1.5 кг)',
-        category: 'Стабилизация и штативы', location: 'Клуб (шкаф)', price1: 390, price5: 351,
+        category: 'Стабилизация и штативы', location: 'Настолка', price1: 390, price5: 351,
         notes: 'Лёгкий фото/видео штатив 500 г, 1 уровень, с чехлом.',
-        units: makeUnits('ERA0361', 1, 'Клуб (шкаф)')
+        units: makeUnits('ERA0361', 1, 'Настолка')
       },
       {
         id: 'item_mini_tripod', name: 'Штатив mini 25 см',
-        category: 'Стабилизация и штативы', location: 'Клуб (шкаф)', price1: 100, price5: 90,
+        category: 'Стабилизация и штативы', location: 'Настолка', price1: 100, price5: 90,
         notes: 'Настольный мини-штатив, 2 шт.',
-        units: makeUnits('MINITRIP', 2, 'Клуб (шкаф)')
+        units: makeUnits('MINITRIP', 2, 'Настолка')
       },
       {
         id: 'item_spider_rig', name: 'Ручной стабилизатор Spider Rig с плечевым упором',
-        category: 'Стабилизация и штативы', location: 'Клуб (шкаф)', price1: 500, price5: 450,
+        category: 'Стабилизация и штативы', location: 'Настолка', price1: 500, price5: 450,
         notes: 'Плечевой риг для съёмки с рук.',
-        units: makeUnits('SPIDER', 1, 'Клуб (шкаф)')
+        units: makeUnits('SPIDER', 1, 'Настолка')
       },
       {
         id: 'item_nec_proj', name: 'Проектор NEC V260X',
@@ -1715,51 +1702,51 @@
       },
       {
         id: 'item_samsung8mm', name: 'Видеокамера аналоговая Samsung VP-L520 (Korea) 8mm',
-        category: 'Ретро и реквизит', location: 'Клуб (шкаф)', price1: 900, price5: 810,
+        category: 'Ретро и реквизит', location: 'Настолка', price1: 900, price5: 810,
         notes: 'Ретро-камера 8mm для клипов и Reels. Проверять заряд и наличие кассеты.',
-        units: makeUnits('SAM8MM', 1, 'Клуб (шкаф)')
+        units: makeUnits('SAM8MM', 1, 'Настолка')
       },
       {
         id: 'item_walkman', name: 'Sony Walkman WM-FX193 кассетник',
-        category: 'Ретро и реквизит', location: 'Клуб (шкаф)', price1: 200, price5: 180,
+        category: 'Ретро и реквизит', location: 'Настолка', price1: 200, price5: 180,
         notes: 'Ретро-реквизит для съёмок и клипов.',
-        units: makeUnits('WALKMAN', 1, 'Клуб (шкаф)')
+        units: makeUnits('WALKMAN', 1, 'Настолка')
       },
       {
         id: 'item_panasonic', name: 'Panasonic RQ-L36 mini cassette recorder',
-        category: 'Ретро и реквизит', location: 'Клуб (шкаф)', price1: 200, price5: 180,
+        category: 'Ретро и реквизит', location: 'Настолка', price1: 200, price5: 180,
         notes: 'Кассетный диктофон (ретро-пак).',
-        units: makeUnits('PANARQ', 1, 'Клуб (шкаф)')
+        units: makeUnits('PANARQ', 1, 'Настолка')
       },
       {
         id: 'item_hdmi18', name: 'Кабель HDMI–HDMI 1,8 м',
-        category: 'Коммутация и аксессуары', location: 'Клуб (шкаф)', price1: 200, price5: 180,
+        category: 'Коммутация и аксессуары', location: 'Настолка', price1: 200, price5: 180,
         notes: 'Стандартный HDMI.',
-        units: makeUnits('HDMI18', 1, 'Клуб (шкаф)')
+        units: makeUnits('HDMI18', 1, 'Настолка')
       },
       {
         id: 'item_hdmi20', name: 'Кабель HDMI–HDMI 2 м',
-        category: 'Коммутация и аксессуары', location: 'Клуб (шкаф)', price1: 250, price5: 225,
+        category: 'Коммутация и аксессуары', location: 'Настолка', price1: 250, price5: 225,
         notes: 'Удлинённый HDMI (удобно к проектору NEC).',
-        units: makeUnits('HDMI20', 1, 'Клуб (шкаф)')
+        units: makeUnits('HDMI20', 1, 'Настолка')
       },
       {
         id: 'item_hdmimicro', name: 'Кабель HDMI–micro HDMI 1,8 м',
-        category: 'Коммутация и аксессуары', location: 'Клуб (шкаф)', price1: 250, price5: 225,
+        category: 'Коммутация и аксессуары', location: 'Настолка', price1: 250, price5: 225,
         notes: 'Для вывода сигнала с камеры на монитор.',
-        units: makeUnits('HDMIMIC', 1, 'Клуб (шкаф)')
+        units: makeUnits('HDMIMIC', 1, 'Настолка')
       },
       {
         id: 'item_usbc', name: 'Кабель USB–Type-C Mcdodo 0.5м 3A (CA-5280)',
-        category: 'Коммутация и аксессуары', location: 'Клуб (шкаф)', price1: 150, price5: 135,
+        category: 'Коммутация и аксессуары', location: 'Настолка', price1: 150, price5: 135,
         notes: 'Чёрный дата-кабель 0.5м.',
-        units: makeUnits('USBC05', 1, 'Клуб (шкаф)')
+        units: makeUnits('USBC05', 1, 'Настолка')
       },
       {
         id: 'item_driron', name: 'Сумка для инструмента Dr. IRON 360x150x230 мм (12 л)',
-        category: 'Коммутация и аксессуары', location: 'Клуб (шкаф)', price1: 500, price5: 450,
+        category: 'Коммутация и аксессуары', location: 'Настолка', price1: 500, price5: 450,
         notes: '12 л, с ремнём. Удобна для выдачи компактных сетов.',
-        units: makeUnits('DRIRON', 1, 'Клуб (шкаф)')
+        units: makeUnits('DRIRON', 1, 'Настолка')
       }
     ];
 
@@ -1768,60 +1755,106 @@
 
   function buildDefaultState() {
     return {
-      version: 1,
+      version: 2,
       items: buildSeedItems(),
       rentals: [],
       settings: {
-        locations: [...DEFAULT_LOCATIONS],
+        locations: [...FIXED_LOCATIONS],
         commMode: 'flat'
       },
       updatedAt: new Date().toISOString()
     };
   }
 
+  function migrateState(data) {
+    if (!data || !Array.isArray(data.items)) return buildDefaultState();
+    const cleanItems = data.items.map(it => ({
+      ...it,
+      location: normalizeLocation(it.location),
+      price1: Math.max(0, Number(it.price1) || 0),
+      price5: Math.max(0, Number(it.price5) || 0),
+      notes: String(it.notes || ''),
+      photo: String(it.photo || ''),
+      units: Array.isArray(it.units) ? it.units.map(u => ({
+        ...u,
+        location: normalizeLocation(u.location || it.location),
+        status: STATUS_META[u.status] ? u.status : 'available',
+        note: String(u.note || ''),
+        photo: String(u.photo || ''),
+        checkedDate: String(u.checkedDate || '')
+      })) : []
+    }));
+
+    const cleanRentals = Array.isArray(data.rentals) ? data.rentals.map(r => ({
+      ...r,
+      units: Array.isArray(r.units) ? r.units.map(u => ({
+        ...u,
+        prevLocation: normalizeLocation(u.prevLocation)
+      })) : []
+    })) : [];
+
+    return {
+      version: 2,
+      items: cleanItems,
+      rentals: cleanRentals,
+      settings: {
+        locations: [...FIXED_LOCATIONS],
+        commMode: 'flat'
+      },
+      updatedAt: data.updatedAt || new Date().toISOString()
+    };
+  }
+
   /* =========================================================
      3. ХРАНИЛИЩЕ INDEXEDDB + FALLBACK LOCALSTORAGE
      ========================================================= */
+  function readFromIdbByName(name) {
+    return new Promise((resolve) => {
+      if (!('indexedDB' in window)) { resolve(null); return; }
+      try {
+        const req = indexedDB.open(name, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+        };
+        req.onsuccess = (e) => {
+          const db = e.target.result;
+          try {
+            const tx = db.transaction(DB_STORE, 'readonly');
+            const getReq = tx.objectStore(DB_STORE).get(DB_KEY);
+            getReq.onsuccess = () => resolve({ db, data: getReq.result || null });
+            getReq.onerror = () => resolve({ db, data: null });
+          } catch (err) { resolve({ db, data: null }); }
+        };
+        req.onerror = () => resolve(null);
+      } catch (err) { resolve(null); }
+    });
+  }
+
   const Storage = {
     db: null,
-    open() {
-      return new Promise((resolve) => {
-        if (!('indexedDB' in window)) { resolve(null); return; }
-        try {
-          const req = indexedDB.open(DB_NAME, 1);
-          req.onupgradeneeded = (e) => {
-            const db = e.target.result;
-            if (!db.objectStoreNames.contains(DB_STORE)) {
-              db.createObjectStore(DB_STORE);
-            }
-          };
-          req.onsuccess = (e) => { this.db = e.target.result; resolve(this.db); };
-          req.onerror = () => resolve(null);
-        } catch (err) {
-          resolve(null);
-        }
-      });
-    },
     async load() {
-      await this.open();
-      if (this.db) {
-        const fromIdb = await new Promise((resolve) => {
-          try {
-            const tx = this.db.transaction(DB_STORE, 'readonly');
-            const req = tx.objectStore(DB_STORE).get(DB_KEY);
-            req.onsuccess = () => resolve(req.result || null);
-            req.onerror = () => resolve(null);
-          } catch (e) { resolve(null); }
-        });
-        if (fromIdb && Array.isArray(fromIdb.items)) return fromIdb;
+      const res = await readFromIdbByName(DB_NAME);
+      if (res && res.db) this.db = res.db;
+      if (res && res.data && Array.isArray(res.data.items)) {
+        return migrateState(res.data);
       }
-      try {
-        const raw = localStorage.getItem(LS_FALLBACK_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.items)) return parsed;
-        }
-      } catch (e) {}
+      // Попробуем подхватить данные из v1, если база уже заполнялась ранее
+      const legacyRes = await readFromIdbByName(LEGACY_DB_NAME);
+      if (legacyRes && legacyRes.data && Array.isArray(legacyRes.data.items)) {
+        const migrated = migrateState(legacyRes.data);
+        await this.save(migrated);
+        return migrated;
+      }
+      for (const lsKey of [LS_FALLBACK_KEY, LS_LEGACY_KEY]) {
+        try {
+          const raw = localStorage.getItem(lsKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.items)) return migrateState(parsed);
+          }
+        } catch (e) {}
+      }
       return buildDefaultState();
     },
     async save(data) {
@@ -1842,7 +1875,7 @@
           localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(data));
           saved = true;
         } catch (e) {
-          showToast('Не удалось сохранить в localStorage (слишком большой объём фото). Используйте резервную копию.', 'error');
+          showToast('Не удалось сохранить локально (слишком большой объём фото). Скачайте резервную копию.', 'error');
         }
       }
       updateStorageIndicator(saved);
@@ -1859,7 +1892,7 @@
     editingUnits: [],
     editingItemPhoto: '',
     photoUploadTargetUnitIdx: null,
-    rentalSelectedKeys: new Set() // "itemId::unitId"
+    rentalSelectedKeys: new Set()
   };
 
   const $ = (id) => document.getElementById(id);
@@ -1920,7 +1953,7 @@
       el.style.opacity = '0';
       el.style.transition = 'opacity 0.25s ease';
       setTimeout(() => el.remove(), 260);
-    }, 3200);
+    }, 3400);
   }
 
   function updateStorageIndicator(ok) {
@@ -1981,16 +2014,9 @@
     });
   }
 
-  function calculateCommission(revenue, mode) {
+  // Строго плоская шкала комиссии: до 100к — 20%, до 200к — 25%, свыше 200к — 30%
+  function calculateCommissionFlat(revenue) {
     const rev = Math.max(0, Number(revenue) || 0);
-    if (mode === 'progressive') {
-      const part1 = Math.min(rev, 100000) * 0.20;
-      const part2 = Math.max(0, Math.min(rev - 100000, 100000)) * 0.25;
-      const part3 = Math.max(0, rev - 200000) * 0.30;
-      const amount = part1 + part2 + part3;
-      const effPct = rev > 0 ? (amount / rev) * 100 : 20;
-      return { amount, pct: effPct };
-    }
     const rate = rev <= 100000 ? 0.20 : (rev <= 200000 ? 0.25 : 0.30);
     return { amount: rev * rate, pct: rate * 100 };
   }
@@ -1999,6 +2025,28 @@
     return state.rentals.find(
       r => r.status === 'active' && r.units.some(u => u.itemId === itemId && u.unitId === unitId)
     ) || null;
+  }
+
+  // Надёжное скачивание файлов (не открывает сырой текст в браузере и не обрывает blob)
+  function downloadFileBytes(bytesOrParts, filename, mimeType = 'application/octet-stream') {
+    const parts = Array.isArray(bytesOrParts) ? bytesOrParts : [bytesOrParts];
+    const blob = new Blob(parts, { type: mimeType });
+    if (window.navigator && typeof window.navigator.msSaveOrOpenBlob === 'function') {
+      window.navigator.msSaveOrOpenBlob(blob, filename);
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 60000);
   }
 
   async function persistAndRender() {
@@ -2011,7 +2059,6 @@
      ========================================================= */
   function syncFilterOptions() {
     const categories = [...new Set(state.items.map(i => i.category).filter(Boolean))].sort();
-    const locations = state.settings.locations || DEFAULT_LOCATIONS;
 
     const fillSelect = (el, values, firstLabel) => {
       if (!el) return;
@@ -2022,15 +2069,15 @@
     };
 
     fillSelect($('cat-filter-category'), categories, 'Все категории');
-    fillSelect($('cat-filter-location'), locations, 'Все точки хранения');
-    fillSelect($('inv-filter-location'), locations, 'Все локации');
-    fillSelect($('rep-location'), locations, 'Все локации');
+    fillSelect($('cat-filter-location'), FIXED_LOCATIONS, 'Все точки хранения');
+    fillSelect($('inv-filter-location'), FIXED_LOCATIONS, 'Все локации');
+    fillSelect($('rep-location'), FIXED_LOCATIONS, 'Все локации');
 
     const itemLoc = $('item-location');
     if (itemLoc) {
       const prevLoc = itemLoc.value;
-      itemLoc.innerHTML = locations.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
-      if (locations.includes(prevLoc)) itemLoc.value = prevLoc;
+      itemLoc.innerHTML = FIXED_LOCATIONS.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
+      if (FIXED_LOCATIONS.includes(prevLoc)) itemLoc.value = prevLoc;
     }
   }
 
@@ -2076,52 +2123,59 @@
     const loc = $('cat-filter-location').value;
     const st = $('cat-filter-status').value;
 
-    return state.items.filter(item => {
-      if (cat !== 'ALL' && item.category !== cat) return false;
-      if (loc !== 'ALL') {
-        const hasLoc = item.location === loc || item.units.some(u => u.location === loc);
-        if (!hasLoc) return false;
-      }
-      if (st !== 'ALL' && !item.units.some(u => u.status === st)) return false;
-      if (q) {
-        const inItem = (item.name + ' ' + item.category + ' ' + item.notes + ' ' + item.location).toLowerCase().includes(q);
-        const inUnits = item.units.some(u => (u.serial + ' ' + u.note + ' ' + u.location).toLowerCase().includes(q));
-        if (!inItem && !inUnits) return false;
-      }
-      return true;
-    });
+    return state.items
+      .map(item => {
+        // Если выбран фильтр локации — показываем только те единицы, которые реально находятся в этой точке
+        const scopedUnits = loc === 'ALL'
+          ? item.units
+          : item.units.filter(u => u.location === loc);
+        return { item, scopedUnits };
+      })
+      .filter(({ item, scopedUnits }) => {
+        if (cat !== 'ALL' && item.category !== cat) return false;
+        if (loc !== 'ALL' && scopedUnits.length === 0) return false;
+        if (st !== 'ALL' && !scopedUnits.some(u => u.status === st)) return false;
+        if (q) {
+          const inItem = (item.name + ' ' + item.category + ' ' + item.notes + ' ' + item.location).toLowerCase().includes(q);
+          const inUnits = scopedUnits.some(u => (u.serial + ' ' + u.note + ' ' + u.location).toLowerCase().includes(q));
+          if (!inItem && !inUnits) return false;
+        }
+        return true;
+      });
   }
 
   function renderCatalog() {
     const wrap = $('catalog-container');
-    const list = getFilteredCatalogItems();
+    const entries = getFilteredCatalogItems();
 
-    if (list.length === 0) {
+    if (entries.length === 0) {
       wrap.innerHTML = `
         <div class="empty-state">
           <div class="emoji">📦</div>
           <h3>Ничего не найдено</h3>
-          <p>Попробуйте сбросить фильтры или добавьте новый предмет в базу.</p>
+          <p>Сбросьте фильтры или добавьте новый предмет в базу.</p>
         </div>`;
       return;
     }
 
     if (ui.catalogView === 'table') {
-      renderCatalogTable(wrap, list);
+      renderCatalogTable(wrap, entries);
       return;
     }
 
-    const html = list.map(item => {
-      const total = item.units.length;
-      const avail = item.units.filter(u => u.status === 'available').length;
-      const rented = item.units.filter(u => u.status === 'rented').length;
-      const issues = item.units.filter(u => u.status === 'missing' || u.status === 'repair').length;
+    const html = entries.map(({ item, scopedUnits }) => {
+      const total = scopedUnits.length;
+      const avail = scopedUnits.filter(u => u.status === 'available').length;
+      const rented = scopedUnits.filter(u => u.status === 'rented').length;
+      const issues = scopedUnits.filter(u => u.status === 'missing' || u.status === 'repair').length;
+      const uniqueLocs = [...new Set(scopedUnits.map(u => u.location))];
+      const locBadgeText = uniqueLocs.length > 0 ? uniqueLocs.join(', ') : item.location;
 
       const thumbHtml = item.photo
         ? `<img src="${item.photo}" alt="${escHtml(item.name)}" />`
         : `📷`;
 
-      const serialChips = item.units.map(u => {
+      const serialChips = scopedUnits.map(u => {
         const meta = STATUS_META[u.status] || STATUS_META.available;
         const activeOrder = u.status === 'rented' ? findActiveRentalForUnit(item.id, u.id) : null;
         const tip = activeOrder
@@ -2136,13 +2190,13 @@
       return `
         <article class="item-card">
           <div class="card-top">
-            <div class="item-thumb" data-action="view-photo" data-item-id="${escHtml(item.id)}" title="${item.photo ? 'Увеличить фото' : 'Добавить фото через редактирование'}">
+            <div class="item-thumb" data-action="view-photo" data-item-id="${escHtml(item.id)}" title="${item.photo ? 'Увеличить фото' : 'Добавить фото в карточке'}">
               ${thumbHtml}
             </div>
             <div class="card-head-info">
               <div class="card-cat-row">
                 <span class="cat-tag">${escHtml(item.category || 'Без категории')}</span>
-                <span class="pill pill-loc">📍 ${escHtml(item.location)}</span>
+                <span class="pill pill-loc">📍 ${escHtml(locBadgeText)}</span>
               </div>
               <div class="item-name">${escHtml(item.name)}</div>
               <div class="meta-pills">
@@ -2160,7 +2214,7 @@
             </div>
             ${item.notes ? `<div class="item-comment">${escHtml(item.notes)}</div>` : ''}
             <div>
-              <div style="font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:5px; text-transform:uppercase;">Серийные номера (клик для быстрой выдачи / просмотра):</div>
+              <div style="font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:5px; text-transform:uppercase;">Серийные номера (клик для выдачи / возврата):</div>
               <div class="serials-wrap">${serialChips || '<span style="font-size:12px; color:var(--text-soft);">Нет единиц</span>'}</div>
             </div>
           </div>
@@ -2175,16 +2229,18 @@
     wrap.innerHTML = `<div class="cards-grid">${html}</div>`;
   }
 
-  function renderCatalogTable(wrap, list) {
-    const rowsHtml = list.map(item => {
-      const total = item.units.length;
-      const avail = item.units.filter(u => u.status === 'available').length;
-      const rented = item.units.filter(u => u.status === 'rented').length;
-      const issues = item.units.filter(u => u.status === 'missing' || u.status === 'repair').length;
-      const serialsPreview = item.units.slice(0, 4).map(u => {
+  function renderCatalogTable(wrap, entries) {
+    const rowsHtml = entries.map(({ item, scopedUnits }) => {
+      const total = scopedUnits.length;
+      const avail = scopedUnits.filter(u => u.status === 'available').length;
+      const rented = scopedUnits.filter(u => u.status === 'rented').length;
+      const issues = scopedUnits.filter(u => u.status === 'missing' || u.status === 'repair').length;
+      const uniqueLocs = [...new Set(scopedUnits.map(u => u.location))].join(', ') || item.location;
+
+      const serialsPreview = scopedUnits.slice(0, 4).map(u => {
         const meta = STATUS_META[u.status] || STATUS_META.available;
         return `<span class="serial-chip ${meta.chip}" data-action="quick-unit" data-item-id="${escHtml(item.id)}" data-unit-id="${escHtml(u.id)}">${escHtml(u.serial)}</span>`;
-      }).join(' ') + (item.units.length > 4 ? ` <span class="pill pill-loc">+${item.units.length - 4}</span>` : '');
+      }).join(' ') + (scopedUnits.length > 4 ? ` <span class="pill pill-loc">+${scopedUnits.length - 4}</span>` : '');
 
       return `
         <tr>
@@ -2199,7 +2255,7 @@
               </div>
             </div>
           </td>
-          <td><span class="pill pill-loc">📍 ${escHtml(item.location)}</span></td>
+          <td><span class="pill pill-loc">📍 ${escHtml(uniqueLocs)}</span></td>
           <td style="white-space:nowrap;">
             <strong>${Number(item.price1) > 0 ? fmtRub(item.price1) : '0 ₽'}</strong>
             <div style="font-size:11px; color:var(--text-muted);">5+ дн: ${fmtRub(item.price5)}</div>
@@ -2267,7 +2323,7 @@
         <div class="empty-state">
           <div class="emoji">🤝</div>
           <h3>Выдач в этом разделе пока нет</h3>
-          <p>Нажмите «Оформить выдачу», чтобы выдать конкретные серийные номера клиенту и автоматически зафиксировать выручку.</p>
+          <p>Нажмите «Оформить выдачу», чтобы отдать конкретные серийные номера клиенту и зафиксировать выручку.</p>
         </div>`;
       return;
     }
@@ -2298,7 +2354,7 @@
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <strong style="font-size:16px;">${escHtml(order.client)}</strong>
                 ${statusBadge}
-                <span class="pill pill-loc">НПД ${order.taxRate || 4}% (${fmtRub(taxAmt)})</span>
+                <span class="pill pill-loc">Мой НПД ${order.taxRate || 4}% (${fmtRub(taxAmt)})</span>
               </div>
               <div style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">
                 📞 ${escHtml(order.phone)}${order.passport ? ' • 🪪 ' + escHtml(order.passport) : ''} • Срок: ${fmtDate(order.startDate)} → ${fmtDate(order.endDate)} (${order.days} см.)
@@ -2317,7 +2373,8 @@
 
           <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
             ${order.status === 'active'
-              ? `<button class="btn btn-sm btn-success" data-action="open-return" data-order-id="${escHtml(order.id)}">📥 Принять возврат</button>`
+              ? `<button class="btn btn-sm btn-outline" data-action="extend-order" data-order-id="${escHtml(order.id)}">⏱ Продлить</button>
+                 <button class="btn btn-sm btn-success" data-action="open-return" data-order-id="${escHtml(order.id)}">📥 Принять возврат</button>`
               : ''}
             <button class="btn btn-sm btn-outline" data-action="copy-order" data-order-id="${escHtml(order.id)}">📋 Скопировать акт</button>
             <button class="btn btn-sm btn-danger" data-action="delete-order" data-order-id="${escHtml(order.id)}">🗑 Удалить</button>
@@ -2336,29 +2393,32 @@
     const loc = $('inv-filter-location').value;
     const mode = $('inv-filter-mode').value;
     const today = todayISO();
-    const locations = state.settings.locations || DEFAULT_LOCATIONS;
 
-    const list = state.items.filter(item => {
-      if (loc !== 'ALL') {
-        const hasLoc = item.location === loc || item.units.some(u => u.location === loc);
-        if (!hasLoc) return false;
-      }
-      if (mode === 'problems') {
-        const hasIssue = Number(item.price1) <= 0 || item.units.some(u => u.status === 'missing' || u.status === 'repair');
-        if (!hasIssue) return false;
-      } else if (mode === 'unchecked') {
-        const hasUnchecked = item.units.some(u => u.checkedDate !== today);
-        if (!hasUnchecked) return false;
-      }
-      if (q) {
-        const matchItem = (item.name + ' ' + item.category + ' ' + item.notes).toLowerCase().includes(q);
-        const matchUnit = item.units.some(u => (u.serial + ' ' + u.note + ' ' + u.location).toLowerCase().includes(q));
-        if (!matchItem && !matchUnit) return false;
-      }
-      return true;
-    });
+    const entries = state.items
+      .map(item => {
+        const scopedUnits = loc === 'ALL'
+          ? item.units
+          : item.units.filter(u => u.location === loc);
+        return { item, scopedUnits };
+      })
+      .filter(({ item, scopedUnits }) => {
+        if (loc !== 'ALL' && scopedUnits.length === 0) return false;
+        if (mode === 'problems') {
+          const hasIssue = Number(item.price1) <= 0 || scopedUnits.some(u => u.status === 'missing' || u.status === 'repair');
+          if (!hasIssue) return false;
+        } else if (mode === 'unchecked') {
+          const hasUnchecked = scopedUnits.some(u => u.checkedDate !== today);
+          if (!hasUnchecked) return false;
+        }
+        if (q) {
+          const matchItem = (item.name + ' ' + item.category + ' ' + item.notes).toLowerCase().includes(q);
+          const matchUnit = scopedUnits.some(u => (u.serial + ' ' + u.note + ' ' + u.location).toLowerCase().includes(q));
+          if (!matchItem && !matchUnit) return false;
+        }
+        return true;
+      });
 
-    if (list.length === 0) {
+    if (entries.length === 0) {
       wrap.innerHTML = `
         <div class="empty-state">
           <div class="emoji">📋</div>
@@ -2368,19 +2428,19 @@
       return;
     }
 
-    wrap.innerHTML = list.map(item => {
-      const total = item.units.length;
-      const checkedCount = item.units.filter(u => u.checkedDate === today).length;
+    wrap.innerHTML = entries.map(({ item, scopedUnits }) => {
+      const total = scopedUnits.length;
+      const checkedCount = scopedUnits.filter(u => u.checkedDate === today).length;
       const zeroPriceBadge = Number(item.price1) <= 0
-        ? `<span class="pill pill-red">⚠ Цена 0 ₽ — задайте в карточке</span>`
+        ? `<span class="pill pill-red">⚠ Цена 0 ₽ — задать в карточке</span>`
         : `<span class="pill pill-gold">${fmtRub(item.price1)} / 24ч</span>`;
 
-      const unitsHtml = item.units.map(u => {
+      const unitsHtml = scopedUnits.map(u => {
         const activeOrder = findActiveRentalForUnit(item.id, u.id);
         const isLockedRented = Boolean(activeOrder);
         const isChecked = u.checkedDate === today;
 
-        const locOptions = locations.map(l =>
+        const locOptions = FIXED_LOCATIONS.map(l =>
           `<option value="${escHtml(l)}" ${u.location === l ? 'selected' : ''}>${escHtml(l)}</option>`
         ).join('');
 
@@ -2391,7 +2451,7 @@
         return `
           <div class="audit-unit-row">
             <div style="display:flex; align-items:center; gap:9px; flex:1 1 220px; min-width:200px;">
-              <div class="unit-photo-mini" data-action="inv-unit-photo" data-item-id="${escHtml(item.id)}" data-unit-id="${escHtml(u.id)}" title="${u.photo ? 'Клик — открыть фото' : 'Клик — загрузить фото этой единицы'}">
+              <div class="unit-photo-mini" data-action="inv-unit-photo" data-item-id="${escHtml(item.id)}" data-unit-id="${escHtml(u.id)}" title="${u.photo ? 'Клик — открыть фото (заменить можно в карточке)' : 'Клик — загрузить фото этой единицы'}">
                 ${photoBtn}
               </div>
               <div>
@@ -2417,7 +2477,7 @@
                   data-item-id="${escHtml(item.id)}"
                   data-unit-id="${escHtml(u.id)}"
                   data-status="${st}"
-                  ${isLockedRented && st !== 'rented' ? 'title="Примите возврат во вкладке Аренда"' : ''}
+                  ${isLockedRented && st !== 'rented' ? 'title="Принять возврат во вкладке Аренда"' : ''}
                 >${STATUS_META[st].short}</button>
               `).join('')}
             </div>
@@ -2470,26 +2530,25 @@
   }
 
   /* =========================================================
-     9. ВКЛАДКА 4: ОТЧЁТЫ И ВЫГРУЗКА (EXCEL / CSV / ТЕКСТ / PDF)
+     9. ВКЛАДКА 4: ОТЧЁТЫ, НАСТОЯЩИЙ EXCEL (.XLSX), CSV, PDF, ПЕЧАТЬ
      ========================================================= */
   function buildReportData() {
     const type = $('rep-type').value;
     const loc = $('rep-location').value;
 
-    const filteredItems = state.items.filter(item => {
-      if (loc === 'ALL') return true;
-      return item.location === loc || item.units.some(u => u.location === loc);
-    });
-
     if (type === 'summary') {
       const headers = ['№', 'Категория', 'Наименование', 'Локация', 'Цена 24ч (₽)', 'От 5 смен (₽)', 'Всего', 'На месте', 'Отдано', 'Не найдено', 'Ремонт', 'Комментарий'];
-      const rows = filteredItems.map((item, idx) => {
-        const units = loc === 'ALL' ? item.units : item.units.filter(u => u.location === loc || item.location === loc);
-        return [
-          idx + 1,
+      const rows = [];
+      let idx = 1;
+      for (const item of state.items) {
+        const units = loc === 'ALL' ? item.units : item.units.filter(u => u.location === loc);
+        if (loc !== 'ALL' && units.length === 0) continue;
+        const unitLocs = [...new Set(units.map(u => u.location))].join(', ') || item.location;
+        rows.push([
+          idx++,
           item.category || '',
           item.name,
-          item.location,
+          unitLocs,
           Number(item.price1) || 0,
           Number(item.price5) || 0,
           units.length,
@@ -2498,8 +2557,8 @@
           units.filter(u => u.status === 'missing').length,
           units.filter(u => u.status === 'repair').length,
           item.notes || ''
-        ];
-      });
+        ]);
+      }
       return { title: 'Полная сводка наличия', headers, rows };
     }
 
@@ -2507,7 +2566,7 @@
       const headers = ['№', 'Серийный №', 'Наименование', 'Категория', 'Локация', 'Статус', 'Клиент / До даты', 'Цена 24ч (₽)', 'Примечание'];
       const rows = [];
       let n = 1;
-      for (const item of filteredItems) {
+      for (const item of state.items) {
         for (const u of item.units) {
           if (loc !== 'ALL' && u.location !== loc) continue;
           const ord = u.status === 'rented' ? findActiveRentalForUnit(item.id, u.id) : null;
@@ -2532,7 +2591,7 @@
       const headers = ['№', 'Серийный №', 'Наименование', 'Клиент', 'Телефон', 'Выдано', 'Возврат до', 'Статус', 'Сумма заказа (₽)'];
       const rows = [];
       let n = 1;
-      for (const item of filteredItems) {
+      for (const item of state.items) {
         for (const u of item.units) {
           if (u.status !== 'rented') continue;
           if (loc !== 'ALL' && u.location !== loc) continue;
@@ -2546,7 +2605,7 @@
             ord ? fmtDate(ord.startDate) : '—',
             ord ? fmtDate(ord.endDate) : '—',
             ord ? (isOrderOverdue(ord) ? 'ПРОСРОЧЕН' : 'В аренде') : 'В аренде',
-            ord ? ord.totalPrice : 0
+            ord ? Number(ord.totalPrice) || 0 : 0
           ]);
         }
       }
@@ -2554,17 +2613,19 @@
     }
 
     if (type === 'available_only') {
-      const headers = ['№', 'Категория', 'Наименование', 'Доступно шт.', 'Цена за смену 24ч (₽)', 'От 5 смен (₽)', 'Описание / детали'];
+      const headers = ['№', 'Категория', 'Наименование', 'Локация', 'Доступно шт.', 'Цена 24ч (₽)', 'От 5 смен (₽)', 'Описание / детали'];
       const rows = [];
       let n = 1;
-      for (const item of filteredItems) {
-        const availCount = item.units.filter(u => u.status === 'available' && (loc === 'ALL' || u.location === loc)).length;
-        if (availCount === 0) continue;
+      for (const item of state.items) {
+        const availUnits = item.units.filter(u => u.status === 'available' && (loc === 'ALL' || u.location === loc));
+        if (availUnits.length === 0) continue;
+        const unitLocs = [...new Set(availUnits.map(u => u.location))].join(', ');
         rows.push([
           n++,
           item.category || '',
           item.name,
-          availCount,
+          unitLocs,
+          availUnits.length,
           Number(item.price1) || 0,
           Number(item.price5) || 0,
           item.notes || ''
@@ -2577,7 +2638,7 @@
     const headers = ['№', 'Серийный №', 'Наименование', 'Локация', 'Проблема', 'Цена 24ч (₽)', 'Примечание'];
     const rows = [];
     let n = 1;
-    for (const item of filteredItems) {
+    for (const item of state.items) {
       const isZero = Number(item.price1) <= 0;
       for (const u of item.units) {
         if (loc !== 'ALL' && u.location !== loc) continue;
@@ -2625,44 +2686,589 @@
       </table>`;
   }
 
-  function downloadBlob(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => {
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 150);
+  /* ----- Встроенный генератор настоящего Excel (.xlsx / OpenXML + ZIP STORE) ----- */
+  const UTF8_ENC = new TextEncoder();
+
+  const CRC32_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32Bytes(u8) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < u8.length; i++) {
+      c = CRC32_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+    }
+    return (c ^ 0xFFFFFFFF) >>> 0;
   }
 
-  function exportReportXLS() {
-    const rep = buildReportData();
-    const ths = rep.headers.map(h => `<th style="background:#14161a;color:#e5a924;font-weight:bold;border:1px solid #999;padding:6px 10px;">${escHtml(h)}</th>`).join('');
-    const trs = rep.rows.map(r =>
-      `<tr>${r.map(c => `<td style="border:1px solid #ccc;padding:5px 8px;vertical-align:top;">${escHtml(c)}</td>`).join('')}</tr>`
-    ).join('');
-    const html = `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8" /></head><body>
-      <h3>АРТРЕНТ — ${escHtml(rep.title)} (${new Date().toLocaleDateString('ru-RU')})</h3>
-      <table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>
-    </body></html>`;
-    const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
-    downloadBlob(blob, `ArtRent_Report_${todayISO()}.xls`);
-    showToast('Таблица Excel (.xls) скачана', 'success');
+  function xmlEsc(str) {
+    return String(str ?? '')
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  function excelColLetter(idx) {
+    let res = '';
+    let n = idx + 1;
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      res = String.fromCharCode(65 + rem) + res;
+      n = Math.floor((n - 1) / 26);
+    }
+    return res;
+  }
+
+  function buildZipStore(entries) {
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    for (const entry of entries) {
+      const nameBytes = UTF8_ENC.encode(entry.name);
+      const dataBytes = entry.data instanceof Uint8Array ? entry.data : UTF8_ENC.encode(entry.data);
+      const crc = crc32Bytes(dataBytes);
+      const sz = dataBytes.length;
+
+      // Local File Header (30 bytes)
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034B50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true); // UTF-8
+      lv.setUint16(8, 0, true);      // STORE
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, sz, true);
+      lv.setUint32(22, sz, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+
+      localParts.push(lh, dataBytes);
+
+      // Central Directory Header (46 bytes)
+      const ch = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014B50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, sz, true);
+      cv.setUint32(24, sz, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+
+      centralParts.push(ch);
+      offset += lh.length + sz;
+    }
+
+    let cdSize = 0;
+    for (const p of centralParts) cdSize += p.length;
+
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054B50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    const allParts = [...localParts, ...centralParts, eocd];
+    let totalLen = 0;
+    for (const p of allParts) totalLen += p.length;
+    const out = new Uint8Array(totalLen);
+    let pos = 0;
+    for (const p of allParts) { out.set(p, pos); pos += p.length; }
+    return out;
+  }
+
+  function exportReportXLSX() {
+    try {
+      const rep = buildReportData();
+      const sheetName = 'Отчёт АРТРЕНТ';
+
+      const colsXml = rep.headers.map((h, c) => {
+        let maxLen = String(h).length;
+        for (const r of rep.rows) maxLen = Math.max(maxLen, String(r[c] ?? '').length);
+        const width = Math.min(48, Math.max(10, maxLen + 3));
+        return `<col min="${c + 1}" max="${c + 1}" width="${width}" customWidth="1"/>`;
+      }).join('');
+
+      const headerRowXml = `<row r="1" ht="24" customHeight="1">` +
+        rep.headers.map((h, c) =>
+          `<c r="${excelColLetter(c)}1" t="inlineStr" s="1"><is><t>${xmlEsc(h)}</t></is></c>`
+        ).join('') + `</row>`;
+
+      const dataRowsXml = rep.rows.map((row, rIdx) => {
+        const rNum = rIdx + 2;
+        const cells = row.map((val, c) => {
+          const ref = `${excelColLetter(c)}${rNum}`;
+          if (typeof val === 'number' && Number.isFinite(val)) {
+            return `<c r="${ref}" s="2"><v>${val}</v></c>`;
+          }
+          return `<c r="${ref}" t="inlineStr" s="2"><is><t>${xmlEsc(val)}</t></is></c>`;
+        }).join('');
+        return `<row r="${rNum}">${cells}</row>`;
+      }).join('');
+
+      const sheetXml =
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        `<cols>${colsXml}</cols>` +
+        `<sheetData>${headerRowXml}${dataRowsXml}</sheetData>` +
+        '</worksheet>';
+
+      const stylesXml =
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<fonts count="2">' +
+        '<font><sz val="11"/><name val="Calibri"/></font>' +
+        '<font><b/><sz val="11"/><color rgb="FFE5A924"/><name val="Calibri"/></font>' +
+        '</fonts>' +
+        '<fills count="3">' +
+        '<fill><patternFill patternType="none"/></fill>' +
+        '<fill><patternFill patternType="gray125"/></fill>' +
+        '<fill><patternFill patternType="solid"><fgColor rgb="FF14161A"/><bgColor indexed="64"/></patternFill></fill>' +
+        '</fills>' +
+        '<borders count="2">' +
+        '<border><left/><right/><top/><bottom/><diagonal/></border>' +
+        '<border>' +
+        '<left style="thin"><color rgb="FFD1D5DB"/></left>' +
+        '<right style="thin"><color rgb="FFD1D5DB"/></right>' +
+        '<top style="thin"><color rgb="FFD1D5DB"/></top>' +
+        '<bottom style="thin"><color rgb="FFD1D5DB"/></bottom>' +
+        '<diagonal/>' +
+        '</border>' +
+        '</borders>' +
+        '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+        '<cellXfs count="3">' +
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+        '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>' +
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>' +
+        '</cellXfs>' +
+        '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+        '</styleSheet>';
+
+      const workbookXml =
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        `<sheets><sheet name="${xmlEsc(sheetName)}" sheetId="1" r:id="rId1"/></sheets>` +
+        '</workbook>';
+
+      const wbRelsXml =
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+        '</Relationships>';
+
+      const rootRelsXml =
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+        '</Relationships>';
+
+      const contentTypesXml =
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+        '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.styles+xml"/>' +
+        '</Types>';
+
+      const xlsxBytes = buildZipStore([
+        { name: '[Content_Types].xml', data: contentTypesXml },
+        { name: '_rels/.rels', data: rootRelsXml },
+        { name: 'xl/workbook.xml', data: workbookXml },
+        { name: 'xl/_rels/workbook.xml.rels', data: wbRelsXml },
+        { name: 'xl/styles.xml', data: stylesXml },
+        { name: 'xl/worksheets/sheet1.xml', data: sheetXml }
+      ]);
+
+      downloadFileBytes(xlsxBytes, `ArtRent_Otchet_${todayISO()}.xlsx`, 'application/octet-stream');
+      showToast('Готовый файл Excel (.xlsx) скачан', 'success');
+    } catch (err) {
+      showToast('Ошибка выгрузки Excel: ' + err.message, 'error');
+    }
   }
 
   function exportReportCSV() {
-    const rep = buildReportData();
-    const csvEsc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const lines = [
-      rep.headers.map(csvEsc).join(';'),
-      ...rep.rows.map(r => r.map(csvEsc).join(';'))
-    ];
-    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    downloadBlob(blob, `ArtRent_Report_${todayISO()}.csv`);
-    showToast('Файл CSV скачан (готов для Excel)', 'success');
+    try {
+      const rep = buildReportData();
+      const csvEsc = (v) => `"${String(v ?? '').replace(/\r?\n/g, ' ').replace(/"/g, '""')}"`;
+      const lines = [
+        rep.headers.map(csvEsc).join(';'),
+        ...rep.rows.map(r => r.map(csvEsc).join(';'))
+      ];
+      const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+      const body = UTF8_ENC.encode(lines.join('\r\n'));
+      downloadFileBytes([bom, body], `ArtRent_Otchet_${todayISO()}.csv`, 'application/octet-stream');
+      showToast('Файл CSV скачан', 'success');
+    } catch (err) {
+      showToast('Ошибка выгрузки CSV: ' + err.message, 'error');
+    }
+  }
+
+  /* ----- Встроенный генератор многостраничного PDF (A4 альбомный, без сторонних библиотек) ----- */
+  function dataUrlToBytes(dataUrl) {
+    const b64 = dataUrl.split(',')[1];
+    const bin = atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr;
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth) {
+    const str = String(text ?? '');
+    if (!str) return [''];
+    const words = str.split(/\s+/);
+    const lines = [];
+    let current = '';
+
+    for (const w of words) {
+      const test = current ? (current + ' ' + w) : w;
+      if (ctx.measureText(test).width <= maxWidth) {
+        current = test;
+      } else {
+        if (current) lines.push(current);
+        if (ctx.measureText(w).width > maxWidth) {
+          let chunk = '';
+          for (const ch of w) {
+            if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
+              lines.push(chunk);
+              chunk = ch;
+            } else {
+              chunk += ch;
+            }
+          }
+          current = chunk;
+        } else {
+          current = w;
+        }
+      }
+    }
+    if (current) lines.push(current);
+    return lines.length ? lines : [''];
+  }
+
+  function buildPdfBinaryFromJpegs(pages, pageW = 842, pageH = 595) {
+    const chunks = [];
+    let pos = 0;
+    const offsets = {};
+
+    const pushAscii = (str) => {
+      const b = UTF8_ENC.encode(str);
+      chunks.push(b);
+      pos += b.length;
+    };
+    const pushBytes = (u8) => {
+      chunks.push(u8);
+      pos += u8.length;
+    };
+
+    pushBytes(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x34, 0x0A, 0x25, 0xFF, 0xFF, 0xFF, 0xFF, 0x0A]));
+
+    const addObj = (num, parts) => {
+      offsets[num] = pos;
+      pushAscii(`${num} 0 obj\n`);
+      for (const p of parts) {
+        if (typeof p === 'string') pushAscii(p);
+        else pushBytes(p);
+      }
+      pushAscii('\nendobj\n');
+    };
+
+    const pageIds = pages.map((_, i) => 5 + i * 3);
+    addObj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+    addObj(2, [`<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`]);
+
+    pages.forEach((pg, i) => {
+      const imgId = 3 + i * 3;
+      const cntId = 4 + i * 3;
+      const pgId  = 5 + i * 3;
+      addObj(imgId, [
+        `<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.bytes.length} >>\nstream\n`,
+        pg.bytes,
+        '\nendstream'
+      ]);
+      const streamStr = `q ${pageW} 0 0 ${pageH} 0 0 cm /Im0 Do Q`;
+      addObj(cntId, [`<< /Length ${streamStr.length} >>\nstream\n${streamStr}\nendstream`]);
+      addObj(pgId, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${cntId} 0 R >>`]);
+    });
+
+    const xrefPos = pos;
+    const totalObjs = 2 + pages.length * 3;
+    let xref = `xref\n0 ${totalObjs + 1}\n0000000000 65535 f \n`;
+    for (let num = 1; num <= totalObjs; num++) {
+      xref += String(offsets[num]).padStart(10, '0') + ' 00000 n \n';
+    }
+    xref += `trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+    pushAscii(xref);
+
+    const out = new Uint8Array(pos);
+    let p = 0;
+    for (const c of chunks) { out.set(c, p); p += c.length; }
+    return out;
+  }
+
+  function exportReportPDF() {
+    try {
+      const rep = buildReportData();
+      const loc = $('rep-location').value;
+      const nowStr = new Date().toLocaleString('ru-RU');
+
+      const W = 1684; // A4 landscape
+      const H = 1190;
+      const M = 56;
+      const tableW = W - M * 2;
+      const lineH = 21;
+      const cellPadX = 8;
+      const cellPadY = 8;
+
+      // Расчёт пропорциональных ширин колонок
+      const weights = rep.headers.map((h, c) => {
+        let len = Math.max(4, String(h).length);
+        for (const r of rep.rows) len = Math.max(len, Math.min(44, String(r[c] ?? '').length));
+        return c === 0 ? 4 : Math.min(34, len);
+      });
+      const wSum = weights.reduce((a, b) => a + b, 0) || 1;
+      const colWidths = weights.map(w => (w / wSum) * tableW);
+
+      // Подготовка страниц (сначала собираем массивы строк по страницам, чтобы знать общее число страниц)
+      const measureCanvas = document.createElement('canvas');
+      measureCanvas.width = W;
+      measureCanvas.height = H;
+      const mCtx = measureCanvas.getContext('2d');
+
+      const headerH = 44;
+      const firstPageStartY = 148;
+      const nextPageStartY = 96;
+      const bottomLimit = H - 64;
+
+      mCtx.font = '15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+      const measuredRows = rep.rows.map(row => {
+        const cellLines = row.map((val, c) => wrapCanvasText(mCtx, val, Math.max(24, colWidths[c] - cellPadX * 2)));
+        const maxLines = Math.max(1, ...cellLines.map(l => l.length));
+        const height = Math.max(32, maxLines * lineH + cellPadY * 2);
+        return { cellLines, height };
+      });
+
+      const pageBatches = [];
+      let curBatch = [];
+      let curY = firstPageStartY + headerH;
+
+      for (const mr of measuredRows) {
+        if (curY + mr.height > bottomLimit && curBatch.length > 0) {
+          pageBatches.push(curBatch);
+          curBatch = [];
+          curY = nextPageStartY + headerH;
+        }
+        curBatch.push(mr);
+        curY += mr.height;
+      }
+      if (curBatch.length > 0 || pageBatches.length === 0) pageBatches.push(curBatch);
+
+      // Отрисовка каждой страницы на canvas -> JPEG
+      const jpegPages = pageBatches.map((batch, pageIdx) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Белый лист
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, H);
+
+        // Шапка страницы
+        if (pageIdx === 0) {
+          ctx.fillStyle = '#14161A';
+          ctx.fillRect(M, 36, tableW, 86);
+          ctx.fillStyle = '#E5A924';
+          ctx.fillRect(M, 118, tableW, 4);
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+          ctx.fillText('АРТ', M + 22, 76);
+          const artW = ctx.measureText('АРТ').width;
+          ctx.fillStyle = '#E5A924';
+          ctx.fillText('РЕНТ', M + 22 + artW, 76);
+
+          ctx.fillStyle = '#D1D5DB';
+          ctx.font = '15px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+          ctx.fillText(`${rep.title}  •  Локация: ${loc === 'ALL' ? 'Все' : loc}`, M + 22, 104);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#E5A924';
+          ctx.font = 'bold 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+          ctx.fillText(`Строк: ${rep.rows.length}`, W - M - 22, 76);
+          ctx.fillStyle = '#D1D5DB';
+          ctx.font = '14px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+          ctx.fillText(`Сформировано: ${nowStr}`, W - M - 22, 104);
+          ctx.textAlign = 'left';
+        } else {
+          ctx.fillStyle = '#14161A';
+          ctx.font = 'bold 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+          ctx.fillText(`АРТРЕНТ — ${rep.title} (продолжение)`, M, 68);
+          ctx.strokeStyle = '#E5A924';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(M, 80);
+          ctx.lineTo(W - M, 80);
+          ctx.stroke();
+        }
+
+        let y = pageIdx === 0 ? firstPageStartY : nextPageStartY;
+
+        // Заголовок таблицы
+        ctx.fillStyle = '#1F232B';
+        ctx.fillRect(M, y, tableW, headerH);
+        ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+        ctx.fillStyle = '#E5A924';
+        let x = M;
+        rep.headers.forEach((h, c) => {
+          const lines = wrapCanvasText(ctx, h, Math.max(20, colWidths[c] - cellPadX * 2));
+          ctx.fillText(lines[0], x + cellPadX, y + 27);
+          ctx.strokeStyle = '#374151';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x, y, colWidths[c], headerH);
+          x += colWidths[c];
+        });
+        y += headerH;
+
+        // Строки таблицы
+        ctx.font = '15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+        if (batch.length === 0) {
+          ctx.fillStyle = '#6B7280';
+          ctx.fillText('Нет данных для выбранного отчёта.', M + 16, y + 36);
+        } else {
+          batch.forEach((mr, rIdx) => {
+            if (rIdx % 2 === 1) {
+              ctx.fillStyle = '#F9FAFB';
+              ctx.fillRect(M, y, tableW, mr.height);
+            }
+            let cx = M;
+            mr.cellLines.forEach((lines, c) => {
+              ctx.fillStyle = '#14161A';
+              lines.forEach((ln, lIdx) => {
+                ctx.fillText(ln, cx + cellPadX, y + cellPadY + 15 + lIdx * lineH);
+              });
+              ctx.strokeStyle = '#D1D5DB';
+              ctx.lineWidth = 1;
+              ctx.strokeRect(cx, y, colWidths[c], mr.height);
+              cx += colWidths[c];
+            });
+            y += mr.height;
+          });
+        }
+
+        // Подвал страницы
+        ctx.fillStyle = '#6B7280';
+        ctx.font = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+        ctx.fillText('АРТРЕНТ — база учёта оборудования', M, H - 24);
+        ctx.textAlign = 'right';
+        ctx.fillText(`Страница ${pageIdx + 1} из ${pageBatches.length}`, W - M, H - 24);
+        ctx.textAlign = 'left';
+
+        return { w: W, h: H, bytes: dataUrlToBytes(canvas.toDataURL('image/jpeg', 0.88)) };
+      });
+
+      const pdfBytes = buildPdfBinaryFromJpegs(jpegPages, 842, 595);
+      downloadFileBytes(pdfBytes, `ArtRent_Otchet_${todayISO()}.pdf`, 'application/octet-stream');
+      showToast(`Готовый PDF (${jpegPages.length} стр.) скачан`, 'success');
+    } catch (err) {
+      showToast('Ошибка создания PDF: ' + err.message, 'error');
+    }
+  }
+
+  /* ----- Исправленная печать через изолированный iframe ----- */
+  function printReportClean() {
+    try {
+      const rep = buildReportData();
+      const loc = $('rep-location').value;
+      const nowStr = new Date().toLocaleString('ru-RU');
+
+      const ths = rep.headers.map(h => `<th>${escHtml(h)}</th>`).join('');
+      const trs = rep.rows.length > 0
+        ? rep.rows.map(r => `<tr>${r.map(c => `<td>${escHtml(c)}</td>`).join('')}</tr>`).join('')
+        : `<tr><td colspan="${rep.headers.length}" style="text-align:center;padding:20px;">Нет данных</td></tr>`;
+
+      const docHtml = `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8" />
+        <title>Отчёт АРТРЕНТ</title>
+        <style>
+          @page { size: A4 landscape; margin: 12mm; }
+          body { font-family: Arial, sans-serif; color: #14161a; margin: 0; padding: 8px; }
+          .head { display:flex; justify-content:space-between; align-items:flex-end; border-bottom: 3px solid #e5a924; padding-bottom: 8px; margin-bottom: 12px; }
+          .brand { font-size: 20px; font-weight: 800; }
+          .brand span { color: #c48a0c; }
+          .meta { font-size: 12px; color: #555; margin-top: 3px; }
+          table { width: 100%; border-collapse: collapse; font-size: 11px; }
+          th { background: #14161a; color: #e5a924; text-align: left; padding: 6px 7px; border: 1px solid #333; }
+          td { padding: 5px 7px; border: 1px solid #ccc; vertical-align: top; }
+          tr:nth-child(even) td { background: #f8f9fa; }
+        </style>
+      </head><body>
+        <div class="head">
+          <div>
+            <div class="brand">АРТ<span>РЕНТ</span> — ${escHtml(rep.title)}</div>
+            <div class="meta">Локация: ${escHtml(loc === 'ALL' ? 'Все' : loc)} • Строк: ${rep.rows.length}</div>
+          </div>
+          <div class="meta">Сформировано: ${escHtml(nowStr)}</div>
+        </div>
+        <table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>
+      </body></html>`;
+
+      const oldFrame = document.getElementById('artrent-print-frame');
+      if (oldFrame) oldFrame.remove();
+
+      const iframe = document.createElement('iframe');
+      iframe.id = 'artrent-print-frame';
+      iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+      document.body.appendChild(iframe);
+
+      const cw = iframe.contentWindow;
+      const cd = cw.document;
+      cd.open();
+      cd.write(docHtml);
+      cd.close();
+
+      setTimeout(() => {
+        try {
+          cw.focus();
+          cw.print();
+        } catch (e) {
+          window.print();
+        }
+      }, 220);
+    } catch (err) {
+      window.print();
+    }
   }
 
   async function copyTextToClipboard(text) {
@@ -2701,7 +3307,6 @@
      10. ВКЛАДКА 5: ФИНАНСЫ И НАСТРОЙКИ
      ========================================================= */
   function renderFinanceAndSettings() {
-    // 1. Month dropdown
     const curYM = todayISO().slice(0, 7);
     const yms = new Set([curYM]);
     for (const r of state.rentals) {
@@ -2714,9 +3319,6 @@
       `<option value="ALL">За всё время</option>`;
     if ([...sel.options].some(o => o.value === prevSel)) sel.value = prevSel;
 
-    $('set-comm-mode').value = state.settings.commMode || 'flat';
-
-    // 2. Finance calculations
     const chosen = sel.value;
     const periodOrders = chosen === 'ALL'
       ? state.rentals
@@ -2731,7 +3333,7 @@
       else tax4Rev += sum;
     }
 
-    const comm = calculateCommission(totalRev, state.settings.commMode || 'flat');
+    const comm = calculateCommissionFlat(totalRev);
     const totalTax = tax4Rev * 0.04 + tax6Rev * 0.06;
     const arturNet = totalRev - comm.amount - totalTax;
 
@@ -2747,13 +3349,13 @@
     $('finance-summary-body').innerHTML = `
       <div class="fin-row"><span>Заказов за период (${chosen === 'ALL' ? 'всё время' : chosen})</span><strong>${periodOrders.length} (${totalUnitsCount} ед.)</strong></div>
       <div class="fin-row"><span>Общая выручка проката</span><strong style="font-size:17px;">${fmtRub(totalRev)}</strong></div>
-      <div class="fin-row"><span>Ваш процент (${comm.pct.toFixed(1)}%)</span><strong style="color:var(--green); font-size:17px;">${fmtRub(comm.amount)}</strong></div>
-      <div class="fin-row"><span>Налог НПД (4%: ${fmtRub(tax4Rev * 0.04)} / 6%: ${fmtRub(tax6Rev * 0.06)}) — возмещает Артур</span><strong>${fmtRub(totalTax)}</strong></div>
-      <div class="fin-row"><span>Чистая доля Артура</span><strong>${fmtRub(arturNet)}</strong></div>
+      <div class="fin-row"><span>Мой доход (${comm.pct.toFixed(0)}%)</span><strong style="color:var(--green); font-size:17px;">${fmtRub(comm.amount)}</strong></div>
+      <div class="fin-row"><span>Мой налог НПД (4%: ${fmtRub(tax4Rev * 0.04)} / 6%: ${fmtRub(tax6Rev * 0.06)}) — возмещает Артур Амирулович</span><strong>${fmtRub(totalTax)}</strong></div>
+      <div class="fin-row"><span>Чистая доля Артура Амируловича</span><strong>${fmtRub(arturNet)}</strong></div>
       <div class="fin-row"><span>До следующего порога (${fmtRub(nextGoal)})</span><strong style="color:var(--gold-dark);">${toNext === 0 ? 'Цель 300 000+ ₽ взята!' : fmtRub(toNext)}</strong></div>
       <div style="margin-top:12px; padding:10px 12px; background:var(--surface-2); border:1px solid var(--border); border-radius:9px;">
         <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600; margin-bottom:5px;">
-          <span>Лимит самозанятого за ${yearPrefix} год (2 400 000 ₽)</span>
+          <span>Мой лимит самозанятого за ${yearPrefix} год (2 400 000 ₽)</span>
           <span>${fmtRub(ytdRev)} (${npdPct.toFixed(1)}%)</span>
         </div>
         <div style="height:8px; background:#e5e7eb; border-radius:999px; overflow:hidden;">
@@ -2761,16 +3363,27 @@
         </div>
       </div>`;
 
-    // 3. Locations list
-    const locs = state.settings.locations || DEFAULT_LOCATIONS;
-    $('locations-list').innerHTML = locs.map(l => {
-      const count = state.items.reduce((acc, it) => acc + it.units.filter(u => u.location === l).length, 0);
+    // 3 фиксированные точки хранения
+    $('locations-list').innerHTML = FIXED_LOCATIONS.map(l => {
+      let totalU = 0, availU = 0, rentedU = 0;
+      for (const it of state.items) {
+        for (const u of it.units) {
+          if (u.location === l) {
+            totalU++;
+            if (u.status === 'available') availU++;
+            if (u.status === 'rented') rentedU++;
+          }
+        }
+      }
       return `
-        <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 11px; background:var(--surface-2); border:1px solid var(--border); border-radius:8px;">
-          <div><strong>📍 ${escHtml(l)}</strong> <span style="font-size:12px; color:var(--text-muted);">(${count} ед.)</span></div>
-          ${locs.length > 1
-            ? `<button class="btn btn-xs btn-danger" data-action="remove-location" data-loc="${escHtml(l)}">Удалить</button>`
-            : ''}
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 13px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px;">
+          <div>
+            <div style="font-weight:700; font-size:14.5px;">📍 ${escHtml(l)}</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+              Всего: <strong>${totalU}</strong> ед. • На месте: <strong style="color:var(--green);">${availU}</strong> • В аренде: <strong style="color:var(--amber);">${rentedU}</strong>
+            </div>
+          </div>
+          <button class="btn btn-xs btn-outline" data-action="jump-location" data-loc="${escHtml(l)}">Показать →</button>
         </div>`;
     }).join('');
   }
@@ -2807,7 +3420,6 @@
   function renderSerialEditor() {
     const listEl = $('serial-editor-list');
     const itemId = $('item-id').value;
-    const locations = state.settings.locations || DEFAULT_LOCATIONS;
     $('serial-count-label').textContent = ui.editingUnits.length;
 
     if (ui.editingUnits.length === 0) {
@@ -2817,14 +3429,14 @@
 
     listEl.innerHTML = ui.editingUnits.map((u, idx) => {
       const locked = Boolean(itemId && findActiveRentalForUnit(itemId, u.id));
-      const locOpts = locations.map(l => `<option value="${escHtml(l)}" ${u.location === l ? 'selected' : ''}>${escHtml(l)}</option>`).join('');
+      const locOpts = FIXED_LOCATIONS.map(l => `<option value="${escHtml(l)}" ${u.location === l ? 'selected' : ''}>${escHtml(l)}</option>`).join('');
       const stOpts = ['available', 'rented', 'missing', 'repair'].map(st =>
         `<option value="${st}" ${u.status === st ? 'selected' : ''}>${STATUS_META[st].label}</option>`
       ).join('');
 
       return `
         <div class="serial-editor-row" data-unit-idx="${idx}">
-          <div class="unit-photo-mini" data-action="edit-unit-photo" data-idx="${idx}" title="Загрузить / заменить фото этой штуки">
+          <div class="unit-photo-mini" data-action="edit-unit-photo" data-idx="${idx}" title="${u.photo ? 'Клик — заменить фото | Правый клик — удалить фото' : 'Клик — загрузить фото этой штуки'}">
             ${u.photo ? `<img src="${u.photo}" alt="" />` : '📷'}
           </div>
           <input type="text" class="input-control" style="padding:6px 8px; font-size:12.5px;" data-field="serial" value="${escHtml(u.serial)}" placeholder="Серийный №" />
@@ -2838,7 +3450,7 @@
 
   function openItemModal(itemId = null) {
     syncFilterOptions();
-    const locations = state.settings.locations || DEFAULT_LOCATIONS;
+    const p5El = $('item-price5');
 
     if (itemId) {
       const item = state.items.find(i => i.id === itemId);
@@ -2847,28 +3459,30 @@
       $('item-id').value = item.id;
       $('item-name').value = item.name;
       $('item-category').value = item.category || '';
-      $('item-location').value = locations.includes(item.location) ? item.location : locations[0];
+      $('item-location').value = normalizeLocation(item.location);
       $('item-price1').value = item.price1 ?? 0;
-      $('item-price5').value = item.price5 ?? 0;
+      p5El.value = item.price5 ?? 0;
+      p5El.dataset.auto = '0';
       $('item-notes').value = item.notes || '';
       ui.editingItemPhoto = item.photo || '';
-      ui.editingUnits = item.units.map(u => ({ ...u }));
+      ui.editingUnits = item.units.map(u => ({ ...u, location: normalizeLocation(u.location) }));
       $('btn-delete-item').style.display = 'inline-flex';
     } else {
       $('modal-item-title').textContent = 'Новый предмет в базу АРТРЕНТ';
       $('item-id').value = '';
       $('item-name').value = '';
       $('item-category').value = 'Камеры и оптика';
-      $('item-location').value = locations[0];
+      $('item-location').value = FIXED_LOCATIONS[0];
       $('item-price1').value = '';
-      $('item-price5').value = '';
+      p5El.value = '';
+      p5El.dataset.auto = '1';
       $('item-notes').value = '';
       ui.editingItemPhoto = '';
       ui.editingUnits = [{
         id: uid('u'),
         serial: 'AR-01',
         status: 'available',
-        location: locations[0],
+        location: FIXED_LOCATIONS[0],
         note: '',
         photo: '',
         checkedDate: ''
@@ -2885,7 +3499,7 @@
     const id = $('item-id').value;
     const name = $('item-name').value.trim();
     const category = $('item-category').value.trim() || 'Прочее';
-    const location = $('item-location').value || (state.settings.locations[0] || 'Клуб (шкаф)');
+    const location = normalizeLocation($('item-location').value);
     const price1 = Math.max(0, Number($('item-price1').value) || 0);
     const rawP5 = $('item-price5').value;
     const price5 = rawP5 === '' ? Math.round(price1 * 0.9) : Math.max(0, Number(rawP5) || 0);
@@ -2917,7 +3531,7 @@
         id: u.id || uid('u'),
         serial: ser,
         status: STATUS_META[u.status] ? u.status : 'available',
-        location: u.location || location,
+        location: normalizeLocation(u.location || location),
         note: (u.note || '').trim(),
         photo: u.photo || '',
         checkedDate: u.checkedDate || ''
@@ -2933,6 +3547,17 @@
           photo: ui.editingItemPhoto,
           units: cleanUnits
         };
+        // Синхронизируем обновлённое название и серийники с активными выдачами
+        for (const ord of state.rentals) {
+          if (ord.status !== 'active') continue;
+          for (const ru of ord.units) {
+            if (ru.itemId === id) {
+              ru.itemName = name;
+              const matched = cleanUnits.find(cu => cu.id === ru.unitId);
+              if (matched) ru.serial = matched.serial;
+            }
+          }
+        }
       }
       showToast('Карточка обновлена', 'success');
     } else {
@@ -3018,7 +3643,7 @@
       });
 
     if (availableItems.length === 0) {
-      wrap.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:13px;">Нет свободного оборудования по вашему запросу</div>`;
+      wrap.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:13px;">Нет свободного оборудования по этому запросу</div>`;
       return;
     }
 
@@ -3065,6 +3690,8 @@
         unitId: unit.id,
         serial: unit.serial,
         unitDayPrice: dayPrice,
+        basePrice1: p1,
+        basePrice5: p5,
         prevLocation: unit.location
       });
     }
@@ -3113,7 +3740,6 @@
       units: calc.picked
     };
 
-    // Update unit statuses
     for (const p of calc.picked) {
       const item = state.items.find(i => i.id === p.itemId);
       const unit = item ? item.units.find(u => u.id === p.unitId) : null;
@@ -3127,20 +3753,48 @@
   }
 
   /* =========================================================
-     13. МОДАЛКА 3: ПРИЁМКА ВОЗВРАТА И РАБОТА С ЗАКАЗАМИ
+     13. МОДАЛКА 3: ПРИЁМКА ВОЗВРАТА, ПРОДЛЕНИЕ И ЗАКАЗЫ
      ========================================================= */
+  async function extendOrder(orderId) {
+    const order = state.rentals.find(r => r.id === orderId);
+    if (!order || order.status !== 'active') return;
+    const raw = prompt(`На сколько смен (суток) продлить заказ «${order.client}»? Сейчас: ${order.days} см. (до ${fmtDate(order.endDate)}).`, '1');
+    if (!raw) return;
+    const addDays = parseInt(raw, 10);
+    if (!Number.isFinite(addDays) || addDays <= 0) {
+      showToast('Введите целое положительное число смен', 'error');
+      return;
+    }
+
+    order.days = Number(order.days || 1) + addDays;
+    order.endDate = addDaysISO(order.startDate, order.days);
+    const useDiscount = order.days >= 5;
+
+    let newTotal = 0;
+    for (const u of order.units) {
+      const item = state.items.find(i => i.id === u.itemId);
+      const p1 = u.basePrice1 != null ? u.basePrice1 : (item ? Number(item.price1) || 0 : u.unitDayPrice);
+      const p5 = u.basePrice5 != null ? u.basePrice5 : (item && Number(item.price5) > 0 ? Number(item.price5) : Math.round(p1 * 0.9));
+      u.unitDayPrice = useDiscount ? p5 : p1;
+      newTotal += u.unitDayPrice * order.days;
+    }
+    order.totalPrice = newTotal;
+
+    showToast(`Срок продлён до ${fmtDate(order.endDate)} (${order.days} см.) • Новая сумма: ${fmtRub(newTotal)}`, 'success');
+    await persistAndRender();
+  }
+
   function openReturnModal(orderId) {
     const order = state.rentals.find(r => r.id === orderId);
     if (!order || order.status !== 'active') return;
-    const locations = state.settings.locations || DEFAULT_LOCATIONS;
 
     $('return-order-id').value = order.id;
     $('return-order-info').textContent = `Клиент: ${order.client} (${order.phone}) • Выдано ${fmtDate(order.startDate)} на ${order.days} см. • Сумма: ${fmtRub(order.totalPrice)}`;
     $('return-note').value = '';
 
     $('return-units-checklist').innerHTML = order.units.map(u => {
-      const locOpts = locations.map(l =>
-        `<option value="${escHtml(l)}" ${l === u.prevLocation ? 'selected' : ''}>${escHtml(l)}</option>`
+      const locOpts = FIXED_LOCATIONS.map(l =>
+        `<option value="${escHtml(l)}" ${l === normalizeLocation(u.prevLocation) ? 'selected' : ''}>${escHtml(l)}</option>`
       ).join('');
       return `
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:9px 11px; background:var(--surface-2); border:1px solid var(--border); border-radius:9px;" data-ret-item="${escHtml(u.itemId)}" data-ret-unit="${escHtml(u.unitId)}">
@@ -3172,7 +3826,7 @@
       const itemId = row.getAttribute('data-ret-item');
       const unitId = row.getAttribute('data-ret-unit');
       const newStatus = row.querySelector('.ret-status').value;
-      const newLoc = row.querySelector('.ret-location').value;
+      const newLoc = normalizeLocation(row.querySelector('.ret-location').value);
       const item = state.items.find(i => i.id === itemId);
       const unit = item ? item.units.find(u => u.id === unitId) : null;
       if (unit) {
@@ -3264,7 +3918,7 @@
     $('btn-top-new-rental').addEventListener('click', () => openRentalModal(null));
     $('btn-tab-new-rental').addEventListener('click', () => openRentalModal(null));
 
-    // View switcher (cards/table)
+    // View switcher
     document.querySelectorAll('.view-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         ui.catalogView = btn.dataset.view;
@@ -3301,54 +3955,26 @@
     });
 
     // Reports buttons
-    $('btn-export-xls').addEventListener('click', exportReportXLS);
+    $('btn-export-xlsx').addEventListener('click', exportReportXLSX);
     $('btn-export-csv').addEventListener('click', exportReportCSV);
+    $('btn-export-pdf').addEventListener('click', exportReportPDF);
     $('btn-copy-report').addEventListener('click', copyReportText);
-    $('btn-print-report').addEventListener('click', () => window.print());
+    $('btn-print-report').addEventListener('click', printReportClean);
 
-    // Finance & Settings controls
+    // Finance & Locations jump
     $('fin-month-select').addEventListener('change', renderFinanceAndSettings);
-    $('set-comm-mode').addEventListener('change', async (e) => {
-      state.settings.commMode = e.target.value;
-      await persistAndRender();
-      showToast('Формула комиссии обновлена', 'success');
-    });
-
-    $('btn-add-location').addEventListener('click', async () => {
-      const val = $('new-location-input').value.trim();
-      if (!val) return;
-      if (state.settings.locations.includes(val)) {
-        showToast('Такая точка хранения уже есть', 'error');
-        return;
-      }
-      state.settings.locations.push(val);
-      $('new-location-input').value = '';
-      showToast(`Добавлена локация «${val}»`, 'success');
-      await persistAndRender();
-    });
-
-    $('locations-list').addEventListener('click', async (e) => {
-      const btn = e.target.closest('[data-action="remove-location"]');
+    $('locations-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action="jump-location"]');
       if (!btn) return;
-      const loc = btn.dataset.loc;
-      if (state.settings.locations.length <= 1) return;
-      if (!confirm(`Удалить точку «${loc}»? Вся техника из неё перенесётся в первую доступную точку.`)) return;
-      state.settings.locations = state.settings.locations.filter(l => l !== loc);
-      const fallback = state.settings.locations[0];
-      for (const it of state.items) {
-        if (it.location === loc) it.location = fallback;
-        for (const u of it.units) {
-          if (u.location === loc) u.location = fallback;
-        }
-      }
-      showToast(`Локация «${loc}» удалена`);
-      await persistAndRender();
+      $('cat-filter-location').value = btn.dataset.loc;
+      switchTab('catalog');
+      renderCatalog();
     });
 
     // Backup export / import / reset
     $('btn-backup-export').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
-      downloadBlob(blob, `ArtRent_Backup_${todayISO()}.json`);
+      const bytes = UTF8_ENC.encode(JSON.stringify(state, null, 2));
+      downloadFileBytes(bytes, `ArtRent_Backup_${todayISO()}.json`, 'application/octet-stream');
       showToast('Полная резервная копия скачана', 'success');
     });
 
@@ -3363,15 +3989,7 @@
           throw new Error('Неверный формат файла резервной копии');
         }
         if (!confirm(`Восстановить базу из файла? Загрузится ${parsed.items.length} позиций и ${parsed.rentals.length} заказов. Текущие данные будут заменены.`)) return;
-        state = {
-          version: 1,
-          items: parsed.items,
-          rentals: parsed.rentals,
-          settings: parsed.settings && Array.isArray(parsed.settings.locations)
-            ? parsed.settings
-            : { locations: [...DEFAULT_LOCATIONS], commMode: 'flat' },
-          updatedAt: new Date().toISOString()
-        };
+        state = migrateState(parsed);
         await persistAndRender();
         showToast('База успешно восстановлена из копии!', 'success');
       } catch (err) {
@@ -3380,7 +3998,7 @@
     });
 
     $('btn-reset-db').addEventListener('click', async () => {
-      if (!confirm('Сбросить всю базу к исходному списку из АртРент.xlsx? Все ваши добавленные предметы, фото и заказы будут очищены!')) return;
+      if (!confirm('Сбросить всю базу к исходному списку из АртРент.xlsx? Все добавленные предметы, фото и заказы будут очищены!')) return;
       state = buildDefaultState();
       await persistAndRender();
       showToast('База сброшена к исходной таблице АртРент.xlsx');
@@ -3423,6 +4041,7 @@
       const action = el.dataset.action;
       const orderId = el.dataset.orderId;
       if (action === 'open-return') openReturnModal(orderId);
+      else if (action === 'extend-order') extendOrder(orderId);
       else if (action === 'copy-order') copyOrderAct(orderId);
       else if (action === 'delete-order') deleteOrder(orderId);
     });
@@ -3446,16 +4065,18 @@
 
       if (action === 'inv-quick-add-unit') {
         const nextSer = generateNextSerial(item.units, item.name);
+        const curFilterLoc = $('inv-filter-location').value;
+        const unitLoc = curFilterLoc !== 'ALL' ? curFilterLoc : normalizeLocation(item.location);
         item.units.push({
           id: uid('u'),
           serial: nextSer,
           status: 'available',
-          location: item.location,
+          location: unitLoc,
           note: '',
           photo: '',
           checkedDate: todayISO()
         });
-        showToast(`Добавлена единица #${nextSer}`, 'success');
+        showToast(`Добавлена единица #${nextSer} (${unitLoc})`, 'success');
         await persistAndRender();
         return;
       }
@@ -3474,7 +4095,7 @@
         const newStatus = el.dataset.status;
         const activeOrd = findActiveRentalForUnit(itemId, unitId);
         if (activeOrd && newStatus !== 'rented') {
-          showToast(`Единица в активном заказе (${activeOrd.client}). Примите возврат!`, 'error');
+          showToast(`Единица в активном заказе (${activeOrd.client}). Сначала примите возврат!`, 'error');
           openReturnModal(activeOrd.id);
           return;
         }
@@ -3503,7 +4124,7 @@
       const item = state.items.find(i => i.id === el.dataset.itemId);
       const unit = item ? item.units.find(u => u.id === el.dataset.unitId) : null;
       if (!unit) return;
-      unit.location = el.value;
+      unit.location = normalizeLocation(el.value);
       await persistAndRender();
     });
 
@@ -3537,7 +4158,7 @@
     });
 
     $('btn-add-serial-row').addEventListener('click', () => {
-      const loc = $('item-location').value || state.settings.locations[0];
+      const loc = normalizeLocation($('item-location').value);
       const ser = generateNextSerial(ui.editingUnits, $('item-name').value);
       ui.editingUnits.push({
         id: uid('u'), serial: ser, status: 'available', location: loc, note: '', photo: '', checkedDate: ''
@@ -3550,7 +4171,7 @@
       if (!raw) return;
       const count = Math.min(50, Math.max(1, parseInt(raw, 10) || 0));
       if (!count) return;
-      const loc = $('item-location').value || state.settings.locations[0];
+      const loc = normalizeLocation($('item-location').value);
       for (let i = 0; i < count; i++) {
         const ser = generateNextSerial(ui.editingUnits, $('item-name').value);
         ui.editingUnits.push({
@@ -3587,6 +4208,21 @@
       } else if (el.dataset.action === 'edit-unit-photo') {
         ui.photoUploadTargetUnitIdx = { mode: 'modal', idx };
         $('unit-photo-hidden-input').click();
+      }
+    });
+
+    // Правый клик по мини-фото единицы — удалить фото этой штуки
+    $('serial-editor-list').addEventListener('contextmenu', (e) => {
+      const el = e.target.closest('[data-action="edit-unit-photo"]');
+      if (!el) return;
+      e.preventDefault();
+      const idx = Number(el.dataset.idx);
+      if (ui.editingUnits[idx] && ui.editingUnits[idx].photo) {
+        if (confirm('Удалить фото у этой единицы?')) {
+          ui.editingUnits[idx].photo = '';
+          renderSerialEditor();
+          showToast('Фото единицы удалено');
+        }
       }
     });
 
@@ -3659,9 +4295,7 @@
      ========================================================= */
   async function init() {
     state = await Storage.load();
-    if (!state.settings || !Array.isArray(state.settings.locations) || state.settings.locations.length === 0) {
-      state.settings = { locations: [...DEFAULT_LOCATIONS], commMode: 'flat' };
-    }
+    state = migrateState(state);
     bindEvents();
     renderAll();
     updateStorageIndicator(true);
