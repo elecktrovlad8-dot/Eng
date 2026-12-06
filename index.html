@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>АРТРЕНТ — Учёт и прокат оборудования</title>
+  <title>АРТРЕНТ — Облачный учёт и прокат оборудования</title>
+
+  <!-- Firebase Compat SDK (работает и на хостинге https://, и локально с диска file://) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
+
   <style>
     :root {
       --bg: #f4f5f7;
@@ -120,22 +126,29 @@
     .storage-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
+      gap: 7px;
+      padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      color: #d1d5db;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e5e7eb;
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition);
     }
+    .storage-pill:hover { background: rgba(255, 255, 255, 0.16); }
 
     .storage-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+      background: #f59e0b;
+      flex-shrink: 0;
     }
+    .storage-dot.online { background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.8); }
+    .storage-dot.offline { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.7); }
+    .storage-dot.error { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.8); }
 
     /* ===== BUTTONS ===== */
     .btn {
@@ -733,6 +746,19 @@
       font-weight: 600;
     }
 
+    .code-snippet {
+      background: #14161a;
+      color: #f3f4f6;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 10px 0;
+    }
+
     /* ===== MODALS ===== */
     .modal-backdrop {
       position: fixed;
@@ -763,7 +789,7 @@
     }
 
     .modal.modal-lg { max-width: 920px; }
-    .modal.modal-sm { max-width: 520px; }
+    .modal.modal-sm { max-width: 540px; }
 
     @keyframes modalPop {
       from { opacity: 0; transform: scale(0.96); }
@@ -906,10 +932,18 @@
     .picker-item-title {
       font-size: 13px;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
+    }
+
+    .picker-bulk-btns {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
     }
 
     .picker-serials { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -976,7 +1010,7 @@
       box-shadow: var(--shadow-lg);
       font-size: 13.5px;
       font-weight: 500;
-      max-width: 380px;
+      max-width: 390px;
       animation: fadeIn 0.2s ease;
     }
 
@@ -1008,15 +1042,8 @@
 
     @media (max-width: 780px) {
       .form-grid { grid-template-columns: 1fr; }
-      .serial-editor-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 7px;
-      }
-      .serial-editor-row input, .serial-editor-row select {
-        flex: 1 1 130px;
-        min-width: 120px;
-      }
+      .serial-editor-row { display: flex; flex-wrap: wrap; gap: 7px; }
+      .serial-editor-row input, .serial-editor-row select { flex: 1 1 130px; min-width: 120px; }
       .topbar-inner { padding: 10px 14px; }
       .container { padding: 14px; }
       .cards-grid { grid-template-columns: 1fr; }
@@ -1038,15 +1065,15 @@
         </div>
         <div>
           <div class="brand-title">АРТ<span>РЕНТ</span></div>
-          <div class="brand-sub">База оборудования • Прокат • Инвентаризация</div>
+          <div class="brand-sub">Облачная база Firebase • Прокат • Инвентаризация</div>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <div class="storage-pill" id="storage-indicator" title="Все изменения и фото сохраняются автоматически">
-          <span class="storage-dot"></span>
-          <span>Автосохранение активно</span>
-        </div>
+        <button type="button" class="storage-pill" id="cloud-indicator" title="Статус синхронизации Firebase — нажмите для подробностей">
+          <span class="storage-dot offline"></span>
+          <span>Подключение к Firebase...</span>
+        </button>
         <button class="btn btn-ghost-light" id="btn-top-add-item">+ Добавить предмет</button>
         <button class="btn btn-gold" id="btn-top-new-rental">⚡ Выдать в аренду</button>
       </div>
@@ -1069,7 +1096,7 @@
         📊 Отчёты и выгрузка
       </button>
       <button class="nav-tab" data-tab="finance" role="tab">
-        💰 Финансы и настройки
+        💰 Финансы и облако
       </button>
     </div>
   </nav>
@@ -1224,7 +1251,7 @@
     </section>
 
     <!-- ===================================================== -->
-    <!-- TAB 5: ФИНАНСЫ И НАСТРОЙКИ (FINANCE & SETTINGS)       -->
+    <!-- TAB 5: ФИНАНСЫ, ОБЛАКО И НАСТРОЙКИ                    -->
     <!-- ===================================================== -->
     <section class="tab-panel" id="tab-finance">
       <div class="settings-grid">
@@ -1247,24 +1274,26 @@
         <div class="panel-box">
           <h3>📍 Точки хранения оборудования (3 места)</h3>
           <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
-            Вся техника распределена по трём основным точкам хранения. Нажмите «Показать», чтобы сразу открыть список техники в нужной точке.
+            Вся техника распределена по трём основным местам хранения. Нажмите «Показать», чтобы сразу открыть список техники в нужной точке.
           </p>
           <div id="locations-list" style="display:flex; flex-direction:column; gap:9px;"></div>
         </div>
 
         <div class="panel-box">
-          <h3>💾 Резервная копия и перенос базы</h3>
-          <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
-            Полная копия базы (все предметы, серийники, аренды и загруженные фото) сохраняется в один файл для переноса на другой компьютер или телефон.
-          </p>
-          <div style="display:flex; flex-direction:column; gap:10px;">
-            <button class="btn btn-gold" id="btn-backup-export">⬇ Скачать полную резервную копию (.json)</button>
+          <h3>☁ Облако Firebase (проект artrent)</h3>
+          <div id="fb-status-panel" style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+            Проверка подключения к Cloud Firestore...
+          </div>
+          <div style="display:flex; flex-direction:column; gap:9px;">
+            <button class="btn btn-gold" id="btn-fb-force-sync">🔄 Синхронизировать локальную базу в облако</button>
+            <button class="btn btn-outline" id="btn-fb-help">📖 Инструкция по настройке Firestore (1 минута)</button>
+            <hr style="border:none; border-top:1px solid var(--border); margin:4px 0;" />
+            <button class="btn btn-outline" id="btn-backup-export">⬇ Скачать резервную копию (.json)</button>
             <label class="btn btn-outline" style="cursor:pointer;">
-              ⬆ Восстановить из резервной копии (.json)
+              ⬆ Загрузить из резервной копии (.json)
               <input type="file" id="input-backup-import" accept=".json" style="display:none;" />
             </label>
-            <hr style="border:none; border-top:1px solid var(--border); margin:6px 0;" />
-            <button class="btn btn-danger" id="btn-reset-db">🔄 Сбросить базу к исходной таблице АртРент.xlsx</button>
+            <button class="btn btn-danger" id="btn-reset-db">🗑 Сбросить базу к исходной таблице АртРент.xlsx</button>
           </div>
         </div>
       </div>
@@ -1306,7 +1335,10 @@
 
           <div class="form-group">
             <label class="form-label" for="item-location">Основная точка хранения</label>
-            <select class="select-control" id="item-location"></select>
+            <div style="display:flex; gap:6px;">
+              <select class="select-control" id="item-location" style="flex:1;"></select>
+              <button type="button" class="btn btn-sm btn-outline" id="btn-apply-loc-all" title="Переместить все свободные штуки этого предмета в выбранную точку">Ко всем</button>
+            </div>
           </div>
 
           <div class="form-group">
@@ -1320,11 +1352,11 @@
           </div>
 
           <div class="form-group full">
-            <label class="form-label">Общая фотография предмета</label>
+            <label class="form-label">Общая фотография предмета (синхронизируется через Firebase)</label>
             <div class="photo-upload-box">
               <div class="photo-preview" id="item-photo-preview">📷</div>
               <div style="flex:1;">
-                <div style="font-size:13px; font-weight:600; margin-bottom:4px;">Загрузка фото предмета (автосжатие без потери чёткости)</div>
+                <div style="font-size:13px; font-weight:600; margin-bottom:4px;">Загрузка фото предмета (автосжатие для быстрой работы на телефоне и ПК)</div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                   <label class="btn btn-sm btn-dark" style="cursor:pointer;">
                     📁 Выбрать фото
@@ -1351,7 +1383,7 @@
               </div>
             </div>
             <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
-              Для каждой штуки задаётся серийный номер, место хранения, статус, заметка и отдельное фото (клик по иконке камеры слева; правый клик / долгий тап — убрать фото).
+              Для каждой штуки задаётся серийный номер, место хранения, статус, заметка и отдельное фото (клик по иконке камеры слева; правый клик — удалить фото).
             </div>
             <div class="serial-editor-list" id="serial-editor-list"></div>
           </div>
@@ -1361,22 +1393,23 @@
         <button type="button" class="btn btn-danger" id="btn-delete-item" style="display:none;">🗑 Удалить предмет</button>
         <div style="margin-left:auto; display:flex; gap:8px;">
           <button type="button" class="btn btn-outline" data-close-modal="modal-item">Отмена</button>
-          <button type="button" class="btn btn-gold" id="btn-save-item">💾 Сохранить изменения</button>
+          <button type="button" class="btn btn-gold" id="btn-save-item">💾 Сохранить в облако</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- ===================================================== -->
-  <!-- MODAL 2: ОФОРМИТЬ ВЫДАЧУ В АРЕНДУ                     -->
+  <!-- MODAL 2: ОФОРМИТЬ / РЕДАКТИРОВАТЬ ВЫДАЧУ              -->
   <!-- ===================================================== -->
   <div class="modal-backdrop" id="modal-rental">
     <div class="modal modal-lg">
       <div class="modal-header">
-        <h3>⚡ Выдача оборудования в аренду</h3>
+        <h3 id="modal-rental-title">⚡ Выдача оборудования в аренду</h3>
         <button class="modal-close" data-close-modal="modal-rental" aria-label="Закрыть">&times;</button>
       </div>
       <div class="modal-body">
+        <input type="hidden" id="rent-edit-id" />
         <div class="form-grid">
           <div class="form-group">
             <label class="form-label" for="rent-client">ФИО клиента / Организация *</label>
@@ -1402,19 +1435,24 @@
             <input type="date" class="input-control" id="rent-start" />
           </div>
           <div class="form-group">
-            <label class="form-label" for="rent-days">Количество смен (суток) *</label>
+            <label class="form-label" for="rent-days">Смен (суток) * <span id="rent-end-preview" style="font-weight:500; color:var(--gold-dark); margin-left:6px;"></span></label>
             <input type="number" min="1" max="365" value="1" class="input-control" id="rent-days" />
           </div>
 
-          <div class="form-group full">
+          <div class="form-group full" id="rent-picker-block">
             <label class="form-label">Выбор конкретных серийных номеров к выдаче *</label>
             <input type="text" class="input-control" id="rent-picker-search" placeholder="Быстрый поиск техники или серийника..." style="margin-bottom:6px;" />
             <div class="picker-list" id="rent-picker-list"></div>
           </div>
 
-          <div class="form-group full">
-            <label class="form-label" for="rent-comment">Комментарий к заказу (залог, доставка, договорённости)</label>
-            <textarea class="textarea-control" id="rent-comment" rows="2" placeholder="Например: самовывоз из Настолки в 19:00, залог не требуется"></textarea>
+          <div class="form-group">
+            <label class="form-label" for="rent-custom-price">Своя итоговая сумма, ₽ (если спеццена / скидка)</label>
+            <input type="number" min="0" step="1" class="input-control" id="rent-custom-price" placeholder="Оставьте пустым для авторасчёта" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="rent-comment">Комментарий к заказу (залог, доставка)</label>
+            <input type="text" class="input-control" id="rent-comment" placeholder="Самовывоз из Настолки, залог..." />
           </div>
         </div>
 
@@ -1476,6 +1514,42 @@
     </div>
   </div>
 
+  <!-- ===================================================== -->
+  <!-- MODAL 5: ПОМОЩЬ ПО ПОДКЛЮЧЕНИЮ FIREBASE FIRESTORE     -->
+  <!-- ===================================================== -->
+  <div class="modal-backdrop" id="modal-fb-help">
+    <div class="modal modal-sm" style="max-width:640px;">
+      <div class="modal-header">
+        <h3>☁ Быстрая настройка Firebase (1 минута)</h3>
+        <button class="modal-close" data-close-modal="modal-fb-help" aria-label="Закрыть">&times;</button>
+      </div>
+      <div class="modal-body" style="font-size:13.5px;">
+        <p style="margin-bottom:10px;">Чтобы база автоматически работала с любого телефона и компьютера через проект <strong>artrent</strong>:</p>
+        <ol style="padding-left:20px; display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+          <li>Откройте <strong>Firebase Console → проект artrent → Build → Firestore Database</strong>.</li>
+          <li>Нажмите <strong>Create database</strong> (если ещё не создана), выберите любой регион (например, <code>eur3</code>) и режим запуска.</li>
+          <li>Перейдите во вкладку <strong>Rules (Правила)</strong>, вставьте код ниже и нажмите <strong>Publish</strong>:</li>
+        </ol>
+        <div class="code-snippet" id="fb-rules-code">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /artrent_items/{docId} { allow read, write: if true; }
+    match /artrent_rentals/{docId} { allow read, write: if true; }
+    match /artrent_photos/{docId} { allow read, write: if true; }
+    match /artrent_meta/{docId} { allow read, write: if true; }
+  }
+}</div>
+        <button type="button" class="btn btn-sm btn-gold" id="btn-copy-fb-rules">📋 Скопировать правила Firestore</button>
+        <p style="margin-top:12px; font-size:12.5px; color:var(--text-muted);">
+          <strong>Чтобы открывать по ссылке с любого устройства:</strong> загрузите этот один файл <code>index.html</code> на бесплатный хостинг (GitHub Pages, Netlify Drop или Firebase Hosting) — база сразу синхронизируется сама.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-dark" data-close-modal="modal-fb-help">Понятно</button>
+      </div>
+    </div>
+  </div>
+
   <!-- HIDDEN INPUT FOR PER-UNIT PHOTO UPLOAD -->
   <input type="file" id="unit-photo-hidden-input" accept="image/*" style="display:none;" />
 
@@ -1488,14 +1562,29 @@
   'use strict';
 
   /* =========================================================
-     1. КОНСТАНТЫ И СПРАВОЧНИКИ
+     1. КОНФИГУРАЦИЯ FIREBASE И СПРАВОЧНИКИ
      ========================================================= */
-  const DB_NAME = 'ArtRentDB_v2';
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDayIDky67olhHpw81C06H0PDnu710ud2o",
+    authDomain: "artrent.firebaseapp.com",
+    projectId: "artrent",
+    storageBucket: "artrent.firebasestorage.app",
+    messagingSenderId: "931095585766",
+    appId: "1:931095585766:web:6d0ad5782613658cff2c27",
+    measurementId: "G-Q4C28R1C40"
+  };
+
+  const COL_ITEMS = 'artrent_items';
+  const COL_RENTALS = 'artrent_rentals';
+  const COL_PHOTOS = 'artrent_photos';
+  const COL_META = 'artrent_meta';
+
+  const DB_NAME = 'ArtRentDB_v3_CloudCache';
   const DB_STORE = 'appState';
   const DB_KEY = 'main';
-  const LEGACY_DB_NAME = 'ArtRentDB_v1';
-  const LS_FALLBACK_KEY = 'ArtRent_Backup_LS_v2';
-  const LS_LEGACY_KEY = 'ArtRent_Backup_LS_v1';
+  const LEGACY_DB_NAMES = ['ArtRentDB_v2', 'ArtRentDB_v1'];
+  const LS_FALLBACK_KEY = 'ArtRent_Cache_LS_v3';
+  const LS_LEGACY_KEYS = ['ArtRent_Backup_LS_v2', 'ArtRent_Backup_LS_v1'];
 
   const FIXED_LOCATIONS = ['Настолка', 'ТКС', 'Склад'];
 
@@ -1524,12 +1613,12 @@
       const num = String(i).padStart(2, '0');
       const status = (customStatuses && customStatuses[i - 1]) ? customStatuses[i - 1] : 'available';
       units.push({
-        id: 'u_' + prefix.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + num + '_' + Math.random().toString(36).slice(2, 6),
+        id: 'u_' + prefix.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + num,
         serial: `${prefix}-${num}`,
         status,
         location: safeLoc,
         note: status === 'missing' ? 'Не найден при первичной сверке (из таблицы)' : customNote,
-        photo: '',
+        photoKey: '',
         checkedDate: ''
       });
     }
@@ -1750,63 +1839,109 @@
       }
     ];
 
-    return raw.map(item => ({ ...item, photo: '' }));
+    return raw.map((item, idx) => ({
+      ...item,
+      sortOrder: idx,
+      photoKey: '',
+      updatedAt: new Date().toISOString()
+    }));
   }
 
   function buildDefaultState() {
     return {
-      version: 2,
+      version: 3,
       items: buildSeedItems(),
       rentals: [],
-      settings: {
-        locations: [...FIXED_LOCATIONS],
-        commMode: 'flat'
-      },
+      photos: {},
+      settings: { locations: [...FIXED_LOCATIONS], commMode: 'flat' },
       updatedAt: new Date().toISOString()
     };
   }
 
+  // Нормализация и перенос встроенных фото (из старых JSON/v1/v2) в отдельную карту photos
   function migrateState(data) {
     if (!data || !Array.isArray(data.items)) return buildDefaultState();
-    const cleanItems = data.items.map(it => ({
-      ...it,
-      location: normalizeLocation(it.location),
-      price1: Math.max(0, Number(it.price1) || 0),
-      price5: Math.max(0, Number(it.price5) || 0),
-      notes: String(it.notes || ''),
-      photo: String(it.photo || ''),
-      units: Array.isArray(it.units) ? it.units.map(u => ({
-        ...u,
-        location: normalizeLocation(u.location || it.location),
-        status: STATUS_META[u.status] ? u.status : 'available',
-        note: String(u.note || ''),
-        photo: String(u.photo || ''),
-        checkedDate: String(u.checkedDate || '')
-      })) : []
-    }));
+    const photos = (data.photos && typeof data.photos === 'object') ? { ...data.photos } : {};
+
+    const cleanItems = data.items.map((it, idx) => {
+      let itemPhotoKey = String(it.photoKey || '');
+      if (it.photo && typeof it.photo === 'string' && it.photo.startsWith('data:image')) {
+        if (!itemPhotoKey) itemPhotoKey = 'ph_' + (it.id || ('item_' + idx));
+        photos[itemPhotoKey] = it.photo;
+      }
+
+      const units = Array.isArray(it.units) ? it.units.map((u, uIdx) => {
+        let uPhotoKey = String(u.photoKey || '');
+        if (u.photo && typeof u.photo === 'string' && u.photo.startsWith('data:image')) {
+          if (!uPhotoKey) uPhotoKey = 'ph_' + (u.id || (`u_${idx}_${uIdx}`));
+          photos[uPhotoKey] = u.photo;
+        }
+        return {
+          id: String(u.id || `u_${idx}_${uIdx}`),
+          serial: String(u.serial || `UNIT-${String(uIdx + 1).padStart(2, '0')}`),
+          status: STATUS_META[u.status] ? u.status : 'available',
+          location: normalizeLocation(u.location || it.location),
+          note: String(u.note || ''),
+          photoKey: uPhotoKey,
+          checkedDate: String(u.checkedDate || '')
+        };
+      }) : [];
+
+      return {
+        id: String(it.id || `item_${idx}`),
+        name: String(it.name || 'Без названия'),
+        category: String(it.category || 'Прочее'),
+        location: normalizeLocation(it.location),
+        price1: Math.max(0, Number(it.price1) || 0),
+        price5: Math.max(0, Number(it.price5) || 0),
+        notes: String(it.notes || ''),
+        photoKey: itemPhotoKey,
+        sortOrder: Number.isFinite(Number(it.sortOrder)) ? Number(it.sortOrder) : idx,
+        updatedAt: String(it.updatedAt || new Date().toISOString()),
+        units
+      };
+    });
 
     const cleanRentals = Array.isArray(data.rentals) ? data.rentals.map(r => ({
-      ...r,
+      id: String(r.id || uid('ord')),
+      client: String(r.client || ''),
+      phone: String(r.phone || ''),
+      passport: String(r.passport || ''),
+      taxRate: Number(r.taxRate) === 6 ? 6 : 4,
+      startDate: String(r.startDate || todayISO()),
+      endDate: String(r.endDate || todayISO()),
+      days: Math.max(1, Number(r.days) || 1),
+      totalPrice: Math.max(0, Number(r.totalPrice) || 0),
+      customPrice: (r.customPrice !== undefined && r.customPrice !== null && r.customPrice !== '') ? Number(r.customPrice) : null,
+      comment: String(r.comment || ''),
+      status: r.status === 'returned' ? 'returned' : 'active',
+      createdAt: String(r.createdAt || new Date().toISOString()),
+      returnedAt: String(r.returnedAt || ''),
+      returnNote: String(r.returnNote || ''),
       units: Array.isArray(r.units) ? r.units.map(u => ({
-        ...u,
+        itemId: String(u.itemId || ''),
+        itemName: String(u.itemName || ''),
+        unitId: String(u.unitId || ''),
+        serial: String(u.serial || ''),
+        unitDayPrice: Number(u.unitDayPrice) || 0,
+        basePrice1: u.basePrice1 != null ? Number(u.basePrice1) : (Number(u.unitDayPrice) || 0),
+        basePrice5: u.basePrice5 != null ? Number(u.basePrice5) : Math.round((Number(u.unitDayPrice) || 0) * 0.9),
         prevLocation: normalizeLocation(u.prevLocation)
       })) : []
     })) : [];
 
     return {
-      version: 2,
+      version: 3,
       items: cleanItems,
       rentals: cleanRentals,
-      settings: {
-        locations: [...FIXED_LOCATIONS],
-        commMode: 'flat'
-      },
-      updatedAt: data.updatedAt || new Date().toISOString()
+      photos,
+      settings: { locations: [...FIXED_LOCATIONS], commMode: 'flat' },
+      updatedAt: String(data.updatedAt || new Date().toISOString())
     };
   }
 
   /* =========================================================
-     3. ХРАНИЛИЩЕ INDEXEDDB + FALLBACK LOCALSTORAGE
+     3. ЛОКАЛЬНЫЙ КЕШ INDEXEDDB (МГНОВЕННЫЙ ЗАПУСК + ОФЛАЙН)
      ========================================================= */
   function readFromIdbByName(name) {
     return new Promise((resolve) => {
@@ -1831,7 +1966,7 @@
     });
   }
 
-  const Storage = {
+  const LocalCache = {
     db: null,
     async load() {
       const res = await readFromIdbByName(DB_NAME);
@@ -1839,14 +1974,15 @@
       if (res && res.data && Array.isArray(res.data.items)) {
         return migrateState(res.data);
       }
-      // Попробуем подхватить данные из v1, если база уже заполнялась ранее
-      const legacyRes = await readFromIdbByName(LEGACY_DB_NAME);
-      if (legacyRes && legacyRes.data && Array.isArray(legacyRes.data.items)) {
-        const migrated = migrateState(legacyRes.data);
-        await this.save(migrated);
-        return migrated;
+      for (const oldName of LEGACY_DB_NAMES) {
+        const leg = await readFromIdbByName(oldName);
+        if (leg && leg.data && Array.isArray(leg.data.items)) {
+          const migrated = migrateState(leg.data);
+          await this.save(migrated);
+          return migrated;
+        }
       }
-      for (const lsKey of [LS_FALLBACK_KEY, LS_LEGACY_KEY]) {
+      for (const lsKey of [LS_FALLBACK_KEY, ...LS_LEGACY_KEYS]) {
         try {
           const raw = localStorage.getItem(lsKey);
           if (raw) {
@@ -1859,9 +1995,8 @@
     },
     async save(data) {
       data.updatedAt = new Date().toISOString();
-      let saved = false;
       if (this.db) {
-        saved = await new Promise((resolve) => {
+        await new Promise((resolve) => {
           try {
             const tx = this.db.transaction(DB_STORE, 'readwrite');
             tx.objectStore(DB_STORE).put(data, DB_KEY);
@@ -1870,27 +2005,341 @@
           } catch (e) { resolve(false); }
         });
       }
-      if (!saved) {
-        try {
-          localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(data));
-          saved = true;
-        } catch (e) {
-          showToast('Не удалось сохранить локально (слишком большой объём фото). Скачайте резервную копию.', 'error');
-        }
-      }
-      updateStorageIndicator(saved);
+      try {
+        // В localStorage храним облегчённую копию без тяжёлых фото (для подстраховки)
+        const light = { ...data, photos: {} };
+        localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(light));
+      } catch (e) {}
     }
   };
 
   /* =========================================================
-     4. ГЛОБАЛЬНОЕ СОСТОЯНИЕ И УТИЛИТЫ
+     4. ОБЛАЧНЫЙ ДВИЖОК FIREBASE CLOUD FIRESTORE (REALTIME)
+     ========================================================= */
+  const Cloud = {
+    app: null,
+    db: null,
+    status: 'connecting', // connecting | online | offline | error
+    errorText: '',
+    lastSyncTime: '',
+    unsubscribers: [],
+
+    setStatus(status, errorText = '') {
+      this.status = status;
+      this.errorText = errorText;
+      if (status === 'online') {
+        const d = new Date();
+        this.lastSyncTime = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+      }
+      updateCloudIndicator();
+      renderCloudStatusPanel();
+    },
+
+    async init() {
+      if (typeof window.firebase === 'undefined') {
+        this.setStatus('offline', 'Нет подключения к интернету (Firebase SDK не загрузился). Работает локальный кеш.');
+        return;
+      }
+      try {
+        this.app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+          try { firebase.analytics(); } catch (e) {}
+        }
+        this.db = firebase.firestore();
+        try {
+          await this.db.enablePersistence({ synchronizeTabs: true });
+        } catch (e) {
+          // Игнорируем в приватном режиме или при нескольких вкладках
+        }
+
+        // Проверяем, инициализирована ли облачная база
+        const metaRef = this.db.collection(COL_META).doc('main');
+        const metaSnap = await metaRef.get();
+
+        if (!metaSnap.exists) {
+          const existingItems = await this.db.collection(COL_ITEMS).limit(1).get();
+          if (existingItems.empty) {
+            // Первый запуск: заливаем текущую базу (35 позиций из таблицы) в Firestore
+            await this.pushAllState(state, true);
+          } else {
+            await metaRef.set({ seeded: true, version: 3, updatedAt: new Date().toISOString() }, { merge: true });
+          }
+        }
+
+        this.attachListeners();
+        this.setStatus('online');
+      } catch (err) {
+        const code = err && err.code ? err.code : '';
+        if (code === 'permission-denied') {
+          this.setStatus('error', 'Доступ к Firestore запрещён правилами. Откройте инструкцию (кнопка ниже) и вставьте правила в Firebase Console.');
+        } else if (code === 'not-found' || (err.message && err.message.includes('does not exist'))) {
+          this.setStatus('error', 'База Cloud Firestore ещё не создана в проекте artrent. Нажмите «Инструкция по настройке Firestore».');
+        } else if (code === 'unavailable' || !navigator.onLine) {
+          this.setStatus('offline', 'Нет связи с сервером Firebase — работа идёт в офлайн-режиме.');
+        } else {
+          this.setStatus('error', 'Ошибка Firebase: ' + (err.message || code || 'неизвестная'));
+        }
+      }
+    },
+
+    attachListeners() {
+      this.detachListeners();
+      if (!this.db) return;
+
+      const onErr = (err) => {
+        if (err && err.code === 'permission-denied') {
+          this.setStatus('error', 'Нет прав на чтение/запись в Firestore. Проверьте вкладку Rules в Firebase Console.');
+        } else {
+          this.setStatus('offline', 'Связь с Firebase прервана — ждём восстановления сети.');
+        }
+      };
+
+      const unsubItems = this.db.collection(COL_ITEMS).onSnapshot((snap) => {
+        const remoteItems = [];
+        snap.forEach(doc => remoteItems.push(doc.data()));
+        remoteItems.sort((a, b) => (a.sortOrder ?? 9999) - (b.sortOrder ?? 9999));
+        state.items = migrateState({ items: remoteItems, rentals: [], photos: {} }).items;
+        LocalCache.save(state);
+        this.setStatus(snap.metadata.fromCache && !navigator.onLine ? 'offline' : 'online');
+        renderAll();
+      }, onErr);
+
+      const unsubRentals = this.db.collection(COL_RENTALS).onSnapshot((snap) => {
+        const remoteRentals = [];
+        snap.forEach(doc => remoteRentals.push(doc.data()));
+        state.rentals = migrateState({ items: [], rentals: remoteRentals, photos: {} }).rentals;
+        LocalCache.save(state);
+        renderAll();
+      }, onErr);
+
+      const unsubPhotos = this.db.collection(COL_PHOTOS).onSnapshot((snap) => {
+        const remotePhotos = {};
+        snap.forEach(doc => {
+          const d = doc.data();
+          if (d && d.dataUrl) remotePhotos[doc.id] = d.dataUrl;
+        });
+        state.photos = remotePhotos;
+        LocalCache.save(state);
+        renderAll();
+      }, onErr);
+
+      this.unsubscribers = [unsubItems, unsubRentals, unsubPhotos];
+    },
+
+    detachListeners() {
+      for (const u of this.unsubscribers) { try { u(); } catch (e) {} }
+      this.unsubscribers = [];
+    },
+
+    async commitOps(ops) {
+      if (!this.db || ops.length === 0) return;
+      const CHUNK = 350;
+      for (let i = 0; i < ops.length; i += CHUNK) {
+        const batch = this.db.batch();
+        const slice = ops.slice(i, i + CHUNK);
+        for (const op of slice) {
+          if (op.type === 'set') batch.set(op.ref, op.data);
+          else if (op.type === 'delete') batch.delete(op.ref);
+        }
+        await batch.commit();
+      }
+    },
+
+    stripItemForCloud(item) {
+      return {
+        id: item.id,
+        name: item.name,
+        category: item.category || 'Прочее',
+        location: normalizeLocation(item.location),
+        price1: Math.max(0, Number(item.price1) || 0),
+        price5: Math.max(0, Number(item.price5) || 0),
+        notes: item.notes || '',
+        photoKey: item.photoKey || '',
+        sortOrder: Number.isFinite(Number(item.sortOrder)) ? Number(item.sortOrder) : 0,
+        updatedAt: new Date().toISOString(),
+        units: (item.units || []).map(u => ({
+          id: u.id,
+          serial: u.serial,
+          status: u.status,
+          location: normalizeLocation(u.location),
+          note: u.note || '',
+          photoKey: u.photoKey || '',
+          checkedDate: u.checkedDate || ''
+        }))
+      };
+    },
+
+    async saveItem(item) {
+      await LocalCache.save(state);
+      if (!this.db) return;
+      try {
+        await this.db.collection(COL_ITEMS).doc(item.id).set(this.stripItemForCloud(item));
+        this.setStatus('online');
+      } catch (e) {
+        this.handleWriteError(e);
+      }
+    },
+
+    async saveItemsBulk(itemsList) {
+      await LocalCache.save(state);
+      if (!this.db || !itemsList.length) return;
+      try {
+        const ops = itemsList.map(it => ({
+          type: 'set',
+          ref: this.db.collection(COL_ITEMS).doc(it.id),
+          data: this.stripItemForCloud(it)
+        }));
+        await this.commitOps(ops);
+        this.setStatus('online');
+      } catch (e) {
+        this.handleWriteError(e);
+      }
+    },
+
+    async deleteItem(itemId) {
+      await LocalCache.save(state);
+      if (!this.db) return;
+      try {
+        await this.db.collection(COL_ITEMS).doc(itemId).delete();
+        this.setStatus('online');
+      } catch (e) {
+        this.handleWriteError(e);
+      }
+    },
+
+    async saveRental(order) {
+      await LocalCache.save(state);
+      if (!this.db) return;
+      try {
+        await this.db.collection(COL_RENTALS).doc(order.id).set(order);
+        this.setStatus('online');
+      } catch (e) {
+        this.handleWriteError(e);
+      }
+    },
+
+    async deleteRental(orderId) {
+      await LocalCache.save(state);
+      if (!this.db) return;
+      try {
+        await this.db.collection(COL_RENTALS).doc(orderId).delete();
+        this.setStatus('online');
+      } catch (e) {
+        this.handleWriteError(e);
+      }
+    },
+
+    async savePhoto(photoKey, dataUrl) {
+      if (!photoKey || !dataUrl) return;
+      state.photos[photoKey] = dataUrl;
+      await LocalCache.save(state);
+      if (!this.db) return;
+      try {
+        await this.db.collection(COL_PHOTOS).doc(photoKey).set({
+          dataUrl,
+          updatedAt: new Date().toISOString()
+        });
+        this.setStatus('online');
+      } catch (e) {
+        this.handleWriteError(e);
+      }
+    },
+
+    async deletePhoto(photoKey) {
+      if (!photoKey) return;
+      delete state.photos[photoKey];
+      await LocalCache.save(state);
+      if (!this.db) return;
+      try {
+        await this.db.collection(COL_PHOTOS).doc(photoKey).delete();
+      } catch (e) {}
+    },
+
+    async cleanupUnusedPhotos() {
+      const used = new Set();
+      for (const it of state.items) {
+        if (it.photoKey) used.add(it.photoKey);
+        for (const u of it.units) {
+          if (u.photoKey) used.add(u.photoKey);
+        }
+      }
+      const unusedKeys = Object.keys(state.photos).filter(k => !used.has(k));
+      for (const k of unusedKeys) {
+        await this.deletePhoto(k);
+      }
+    },
+
+    async pushAllState(targetState, silent = false) {
+      await LocalCache.save(targetState);
+      if (!this.db) {
+        if (!silent) showToast('Нет подключения к Firebase — данные сохранены локально', 'error');
+        return false;
+      }
+      try {
+        const ops = [];
+        // Удаляем лишние документы в облаке
+        const [oldItems, oldRentals, oldPhotos] = await Promise.all([
+          this.db.collection(COL_ITEMS).get(),
+          this.db.collection(COL_RENTALS).get(),
+          this.db.collection(COL_PHOTOS).get()
+        ]);
+
+        const keepItems = new Set(targetState.items.map(i => i.id));
+        const keepRentals = new Set(targetState.rentals.map(r => r.id));
+        const keepPhotos = new Set(Object.keys(targetState.photos || {}));
+
+        oldItems.forEach(d => { if (!keepItems.has(d.id)) ops.push({ type: 'delete', ref: d.ref }); });
+        oldRentals.forEach(d => { if (!keepRentals.has(d.id)) ops.push({ type: 'delete', ref: d.ref }); });
+        oldPhotos.forEach(d => { if (!keepPhotos.has(d.id)) ops.push({ type: 'delete', ref: d.ref }); });
+
+        targetState.items.forEach((it, idx) => {
+          it.sortOrder = idx;
+          ops.push({ type: 'set', ref: this.db.collection(COL_ITEMS).doc(it.id), data: this.stripItemForCloud(it) });
+        });
+        targetState.rentals.forEach(r => {
+          ops.push({ type: 'set', ref: this.db.collection(COL_RENTALS).doc(r.id), data: r });
+        });
+        Object.entries(targetState.photos || {}).forEach(([k, dataUrl]) => {
+          ops.push({ type: 'set', ref: this.db.collection(COL_PHOTOS).doc(k), data: { dataUrl, updatedAt: new Date().toISOString() } });
+        });
+        ops.push({
+          type: 'set',
+          ref: this.db.collection(COL_META).doc('main'),
+          data: { seeded: true, version: 3, updatedAt: new Date().toISOString() }
+        });
+
+        await this.commitOps(ops);
+        this.setStatus('online');
+        if (!silent) showToast('Вся база и фото успешно синхронизированы в Firebase!', 'success');
+        return true;
+      } catch (e) {
+        this.handleWriteError(e);
+        return false;
+      }
+    },
+
+    handleWriteError(err) {
+      const code = err && err.code ? err.code : '';
+      if (code === 'permission-denied') {
+        this.setStatus('error', 'Запись в Firebase отклонена правилами. Настройте Rules в Firebase Console.');
+        showToast('Нет прав на запись в Firebase — откройте инструкцию во вкладке «Финансы и облако»', 'error');
+      } else {
+        this.setStatus('offline', 'Сохранено локально (нет связи с Firebase).');
+      }
+    }
+  };
+
+  /* =========================================================
+     5. ГЛОБАЛЬНОЕ СОСТОЯНИЕ И УТИЛИТЫ
      ========================================================= */
   let state = buildDefaultState();
   let ui = {
     activeTab: 'catalog',
     catalogView: 'cards',
     editingUnits: [],
-    editingItemPhoto: '',
+    editingItemPhotoKey: '',
+    editingItemPhotoData: '', // временное превью до сохранения
+    editingUnitPhotosPending: {}, // photoKey -> dataUrl до сохранения
     photoUploadTargetUnitIdx: null,
     rentalSelectedKeys: new Set()
   };
@@ -1908,6 +2357,11 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function getPhotoUrl(photoKey) {
+    if (!photoKey) return '';
+    return state.photos[photoKey] || '';
   }
 
   function fmtRub(num) {
@@ -1953,17 +2407,42 @@
       el.style.opacity = '0';
       el.style.transition = 'opacity 0.25s ease';
       setTimeout(() => el.remove(), 260);
-    }, 3400);
+    }, 3500);
   }
 
-  function updateStorageIndicator(ok) {
-    const el = $('storage-indicator');
+  function updateCloudIndicator() {
+    const el = $('cloud-indicator');
     if (!el) return;
-    const t = new Date();
-    const hm = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
-    el.innerHTML = ok
-      ? `<span class="storage-dot"></span><span>Сохранено в ${hm}</span>`
-      : `<span class="storage-dot" style="background:#ef4444;"></span><span>Ошибка сохранения</span>`;
+    if (Cloud.status === 'online') {
+      el.innerHTML = `<span class="storage-dot online"></span><span>Firebase онлайн${Cloud.lastSyncTime ? ' • ' + Cloud.lastSyncTime.slice(0, 5) : ''}</span>`;
+    } else if (Cloud.status === 'error') {
+      el.innerHTML = `<span class="storage-dot error"></span><span>Firebase: нужна настройка</span>`;
+    } else if (Cloud.status === 'offline') {
+      el.innerHTML = `<span class="storage-dot offline"></span><span>Офлайн (локально)</span>`;
+    } else {
+      el.innerHTML = `<span class="storage-dot offline"></span><span>Подключение Firebase...</span>`;
+    }
+  }
+
+  function renderCloudStatusPanel() {
+    const el = $('fb-status-panel');
+    if (!el) return;
+    const photoCount = Object.keys(state.photos || {}).length;
+    if (Cloud.status === 'online') {
+      el.innerHTML = `
+        <div class="pill pill-green" style="margin-bottom:8px;">● Синхронизация в реальном времени активна</div>
+        <div>Проект: <strong>${escHtml(FIREBASE_CONFIG.projectId)}</strong> • Позиций: <strong>${state.items.length}</strong> • Выдач: <strong>${state.rentals.length}</strong> • Фото в облаке: <strong>${photoCount}</strong></div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Последнее обновление: ${escHtml(Cloud.lastSyncTime || 'только что')}. Изменения видны сразу на всех устройствах.</div>`;
+    } else if (Cloud.status === 'error') {
+      el.innerHTML = `
+        <div class="pill pill-red" style="margin-bottom:8px;">● Требуется настройка Firestore</div>
+        <div style="color:var(--red); font-weight:600;">${escHtml(Cloud.errorText)}</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Пока облако не настроено, все изменения безопасно сохраняются в этом браузере.</div>`;
+    } else {
+      el.innerHTML = `
+        <div class="pill pill-amber" style="margin-bottom:8px;">● Автономный режим / Подключение</div>
+        <div>${escHtml(Cloud.errorText || 'Идёт подключение к серверу Firebase...')}</div>`;
+    }
   }
 
   function openModal(id) {
@@ -1983,7 +2462,7 @@
     openModal('modal-photo');
   }
 
-  function compressImage(file, maxSide = 900, quality = 0.78) {
+  function compressImage(file, maxSide = 780, quality = 0.72) {
     return new Promise((resolve, reject) => {
       if (!file || !file.type.startsWith('image/')) {
         reject(new Error('Выберите файл изображения'));
@@ -2027,7 +2506,6 @@
     ) || null;
   }
 
-  // Надёжное скачивание файлов (не открывает сырой текст в браузере и не обрывает blob)
   function downloadFileBytes(bytesOrParts, filename, mimeType = 'application/octet-stream') {
     const parts = Array.isArray(bytesOrParts) ? bytesOrParts : [bytesOrParts];
     const blob = new Blob(parts, { type: mimeType });
@@ -2049,13 +2527,8 @@
     }, 60000);
   }
 
-  async function persistAndRender() {
-    await Storage.save(state);
-    renderAll();
-  }
-
   /* =========================================================
-     5. KPI, ФИЛЬТРЫ И ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+     6. KPI И ФИЛЬТРЫ
      ========================================================= */
   function syncFilterOptions() {
     const categories = [...new Set(state.items.map(i => i.category).filter(Boolean))].sort();
@@ -2073,8 +2546,10 @@
     fillSelect($('inv-filter-location'), FIXED_LOCATIONS, 'Все локации');
     fillSelect($('rep-location'), FIXED_LOCATIONS, 'Все локации');
 
+    // Не сбиваем выбор локации, если сейчас открыта карточка редактирования
+    const modalItemOpen = $('modal-item') && $('modal-item').classList.contains('open');
     const itemLoc = $('item-location');
-    if (itemLoc) {
+    if (itemLoc && !modalItemOpen) {
       const prevLoc = itemLoc.value;
       itemLoc.innerHTML = FIXED_LOCATIONS.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
       if (FIXED_LOCATIONS.includes(prevLoc)) itemLoc.value = prevLoc;
@@ -2115,7 +2590,7 @@
   }
 
   /* =========================================================
-     6. ВКЛАДКА 1: БАЗА ТЕХНИКИ (КАРТОЧКИ И ТАБЛИЦА)
+     7. ВКЛАДКА 1 (БАЗА ТЕХНИКИ) И ВКЛАДКА 2 (АРЕНДА И ВЫДАЧИ)
      ========================================================= */
   function getFilteredCatalogItems() {
     const q = ($('cat-search').value || '').trim().toLowerCase();
@@ -2125,7 +2600,6 @@
 
     return state.items
       .map(item => {
-        // Если выбран фильтр локации — показываем только те единицы, которые реально находятся в этой точке
         const scopedUnits = loc === 'ALL'
           ? item.units
           : item.units.filter(u => u.location === loc);
@@ -2171,9 +2645,8 @@
       const uniqueLocs = [...new Set(scopedUnits.map(u => u.location))];
       const locBadgeText = uniqueLocs.length > 0 ? uniqueLocs.join(', ') : item.location;
 
-      const thumbHtml = item.photo
-        ? `<img src="${item.photo}" alt="${escHtml(item.name)}" />`
-        : `📷`;
+      const photoSrc = getPhotoUrl(item.photoKey);
+      const thumbHtml = photoSrc ? `<img src="${photoSrc}" alt="${escHtml(item.name)}" />` : `📷`;
 
       const serialChips = scopedUnits.map(u => {
         const meta = STATUS_META[u.status] || STATUS_META.available;
@@ -2181,7 +2654,8 @@
         const tip = activeOrder
           ? `Отдано: ${activeOrder.client} до ${fmtDate(activeOrder.endDate)}`
           : `${meta.label} • ${u.location}${u.note ? ' • ' + u.note : ''}`;
-        return `<span class="serial-chip ${meta.chip}" title="${escHtml(tip)}" data-action="quick-unit" data-item-id="${escHtml(item.id)}" data-unit-id="${escHtml(u.id)}">${meta.icon} ${escHtml(u.serial)}${u.photo ? ' 🖼' : ''}</span>`;
+        const hasUnitPhoto = Boolean(getPhotoUrl(u.photoKey));
+        return `<span class="serial-chip ${meta.chip}" title="${escHtml(tip)}" data-action="quick-unit" data-item-id="${escHtml(item.id)}" data-unit-id="${escHtml(u.id)}">${meta.icon} ${escHtml(u.serial)}${hasUnitPhoto ? ' 🖼' : ''}</span>`;
       }).join('');
 
       const priceMain = Number(item.price1) > 0 ? `${fmtRub(item.price1)} / 24ч` : `<span style="color:var(--red);">Цена не задана</span>`;
@@ -2190,7 +2664,7 @@
       return `
         <article class="item-card">
           <div class="card-top">
-            <div class="item-thumb" data-action="view-photo" data-item-id="${escHtml(item.id)}" title="${item.photo ? 'Увеличить фото' : 'Добавить фото в карточке'}">
+            <div class="item-thumb" data-action="view-photo" data-item-id="${escHtml(item.id)}" title="${photoSrc ? 'Увеличить фото' : 'Добавить фото в карточке'}">
               ${thumbHtml}
             </div>
             <div class="card-head-info">
@@ -2236,6 +2710,7 @@
       const rented = scopedUnits.filter(u => u.status === 'rented').length;
       const issues = scopedUnits.filter(u => u.status === 'missing' || u.status === 'repair').length;
       const uniqueLocs = [...new Set(scopedUnits.map(u => u.location))].join(', ') || item.location;
+      const photoSrc = getPhotoUrl(item.photoKey);
 
       const serialsPreview = scopedUnits.slice(0, 4).map(u => {
         const meta = STATUS_META[u.status] || STATUS_META.available;
@@ -2247,7 +2722,7 @@
           <td>
             <div style="display:flex; align-items:center; gap:10px;">
               <div class="td-thumb" data-action="view-photo" data-item-id="${escHtml(item.id)}">
-                ${item.photo ? `<img src="${item.photo}" alt="" />` : '📷'}
+                ${photoSrc ? `<img src="${photoSrc}" alt="" />` : '📷'}
               </div>
               <div>
                 <div style="font-weight:700;">${escHtml(item.name)}</div>
@@ -2293,9 +2768,6 @@
       </div>`;
   }
 
-  /* =========================================================
-     7. ВКЛАДКА 2: АРЕНДА И ВЫДАЧИ
-     ========================================================= */
   function renderRentals() {
     const wrap = $('rentals-container');
     const q = ($('rent-search').value || '').trim().toLowerCase();
@@ -2346,6 +2818,9 @@
       `).join('');
 
       const taxAmt = Math.round(order.totalPrice * (Number(order.taxRate || 4) / 100));
+      const tariffLabel = order.customPrice != null
+        ? 'Индивидуальная сумма'
+        : (order.days >= 5 ? 'Применена скидка от 5 смен' : 'Обычный тариф');
 
       return `
         <div class="rental-card ${cardClass}">
@@ -2362,7 +2837,7 @@
             </div>
             <div style="text-align:right;">
               <div style="font-size:20px; font-weight:800;">${fmtRub(order.totalPrice)}</div>
-              <div style="font-size:11.5px; color:var(--text-muted);">${order.days >= 5 ? 'Применена скидка от 5 смен' : 'Обычный тариф'}</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">${tariffLabel}</div>
             </div>
           </div>
 
@@ -2373,7 +2848,8 @@
 
           <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
             ${order.status === 'active'
-              ? `<button class="btn btn-sm btn-outline" data-action="extend-order" data-order-id="${escHtml(order.id)}">⏱ Продлить</button>
+              ? `<button class="btn btn-sm btn-outline" data-action="edit-order" data-order-id="${escHtml(order.id)}">✏ Ред.</button>
+                 <button class="btn btn-sm btn-outline" data-action="extend-order" data-order-id="${escHtml(order.id)}">⏱ Продлить</button>
                  <button class="btn btn-sm btn-success" data-action="open-return" data-order-id="${escHtml(order.id)}">📥 Принять возврат</button>`
               : ''}
             <button class="btn btn-sm btn-outline" data-action="copy-order" data-order-id="${escHtml(order.id)}">📋 Скопировать акт</button>
@@ -2431,6 +2907,7 @@
     wrap.innerHTML = entries.map(({ item, scopedUnits }) => {
       const total = scopedUnits.length;
       const checkedCount = scopedUnits.filter(u => u.checkedDate === today).length;
+      const itemPhoto = getPhotoUrl(item.photoKey);
       const zeroPriceBadge = Number(item.price1) <= 0
         ? `<span class="pill pill-red">⚠ Цена 0 ₽ — задать в карточке</span>`
         : `<span class="pill pill-gold">${fmtRub(item.price1)} / 24ч</span>`;
@@ -2439,20 +2916,17 @@
         const activeOrder = findActiveRentalForUnit(item.id, u.id);
         const isLockedRented = Boolean(activeOrder);
         const isChecked = u.checkedDate === today;
+        const unitPhoto = getPhotoUrl(u.photoKey);
 
         const locOptions = FIXED_LOCATIONS.map(l =>
           `<option value="${escHtml(l)}" ${u.location === l ? 'selected' : ''}>${escHtml(l)}</option>`
         ).join('');
 
-        const photoBtn = u.photo
-          ? `<img src="${u.photo}" alt="" />`
-          : `📷`;
-
         return `
           <div class="audit-unit-row">
             <div style="display:flex; align-items:center; gap:9px; flex:1 1 220px; min-width:200px;">
-              <div class="unit-photo-mini" data-action="inv-unit-photo" data-item-id="${escHtml(item.id)}" data-unit-id="${escHtml(u.id)}" title="${u.photo ? 'Клик — открыть фото (заменить можно в карточке)' : 'Клик — загрузить фото этой единицы'}">
-                ${photoBtn}
+              <div class="unit-photo-mini" data-action="inv-unit-photo" data-item-id="${escHtml(item.id)}" data-unit-id="${escHtml(u.id)}" title="${unitPhoto ? 'Клик — открыть фото (заменить можно в карточке)' : 'Клик — загрузить фото этой единицы'}">
+                ${unitPhoto ? `<img src="${unitPhoto}" alt="" />` : '📷'}
               </div>
               <div>
                 <div style="font-weight:700; font-size:13.5px;">
@@ -2507,7 +2981,7 @@
           <div class="rental-header" style="margin-bottom:8px; padding-bottom:8px;">
             <div style="display:flex; align-items:center; gap:12px;">
               <div class="td-thumb" data-action="view-photo" data-item-id="${escHtml(item.id)}">
-                ${item.photo ? `<img src="${item.photo}" alt="" />` : '📷'}
+                ${itemPhoto ? `<img src="${itemPhoto}" alt="" />` : '📷'}
               </div>
               <div>
                 <div style="font-size:15.5px; font-weight:700;">${escHtml(item.name)}</div>
@@ -2530,7 +3004,7 @@
   }
 
   /* =========================================================
-     9. ВКЛАДКА 4: ОТЧЁТЫ, НАСТОЯЩИЙ EXCEL (.XLSX), CSV, PDF, ПЕЧАТЬ
+     9. ВКЛАДКА 4: ОТЧЁТЫ, EXCEL (.XLSX), CSV, PDF И ПЕЧАТЬ
      ========================================================= */
   function buildReportData() {
     const type = $('rep-type').value;
@@ -2686,7 +3160,7 @@
       </table>`;
   }
 
-  /* ----- Встроенный генератор настоящего Excel (.xlsx / OpenXML + ZIP STORE) ----- */
+  /* ----- Генератор настоящего Excel (.xlsx / OpenXML + ZIP STORE) ----- */
   const UTF8_ENC = new TextEncoder();
 
   const CRC32_TABLE = (() => {
@@ -2739,13 +3213,12 @@
       const crc = crc32Bytes(dataBytes);
       const sz = dataBytes.length;
 
-      // Local File Header (30 bytes)
       const lh = new Uint8Array(30 + nameBytes.length);
       const lv = new DataView(lh.buffer);
       lv.setUint32(0, 0x04034B50, true);
       lv.setUint16(4, 20, true);
-      lv.setUint16(6, 0x0800, true); // UTF-8
-      lv.setUint16(8, 0, true);      // STORE
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
       lv.setUint16(10, 0, true);
       lv.setUint16(12, 0, true);
       lv.setUint32(14, crc, true);
@@ -2757,7 +3230,6 @@
 
       localParts.push(lh, dataBytes);
 
-      // Central Directory Header (46 bytes)
       const ch = new Uint8Array(46 + nameBytes.length);
       const cv = new DataView(ch.buffer);
       cv.setUint32(0, 0x02014B50, true);
@@ -2936,7 +3408,7 @@
     }
   }
 
-  /* ----- Встроенный генератор многостраничного PDF (A4 альбомный, без сторонних библиотек) ----- */
+  /* ----- Многостраничный PDF (A4 альбомный, с переносом заголовков и строк) ----- */
   function dataUrlToBytes(dataUrl) {
     const b64 = dataUrl.split(',')[1];
     const bin = atob(b64);
@@ -3044,30 +3516,33 @@
       const loc = $('rep-location').value;
       const nowStr = new Date().toLocaleString('ru-RU');
 
-      const W = 1684; // A4 landscape
+      const W = 1684;
       const H = 1190;
       const M = 56;
       const tableW = W - M * 2;
       const lineH = 21;
+      const headerLineH = 18;
       const cellPadX = 8;
       const cellPadY = 8;
 
-      // Расчёт пропорциональных ширин колонок
       const weights = rep.headers.map((h, c) => {
-        let len = Math.max(4, String(h).length);
+        let len = Math.max(5, String(h).length);
         for (const r of rep.rows) len = Math.max(len, Math.min(44, String(r[c] ?? '').length));
         return c === 0 ? 4 : Math.min(34, len);
       });
       const wSum = weights.reduce((a, b) => a + b, 0) || 1;
       const colWidths = weights.map(w => (w / wSum) * tableW);
 
-      // Подготовка страниц (сначала собираем массивы строк по страницам, чтобы знать общее число страниц)
       const measureCanvas = document.createElement('canvas');
       measureCanvas.width = W;
       measureCanvas.height = H;
       const mCtx = measureCanvas.getContext('2d');
 
-      const headerH = 44;
+      mCtx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      const headerWrapped = rep.headers.map((h, c) => wrapCanvasText(mCtx, h, Math.max(22, colWidths[c] - cellPadX * 2)));
+      const headerMaxLines = Math.max(1, ...headerWrapped.map(l => l.length));
+      const headerH = Math.max(40, headerMaxLines * headerLineH + 16);
+
       const firstPageStartY = 148;
       const nextPageStartY = 96;
       const bottomLimit = H - 64;
@@ -3095,18 +3570,15 @@
       }
       if (curBatch.length > 0 || pageBatches.length === 0) pageBatches.push(curBatch);
 
-      // Отрисовка каждой страницы на canvas -> JPEG
       const jpegPages = pageBatches.map((batch, pageIdx) => {
         const canvas = document.createElement('canvas');
         canvas.width = W;
         canvas.height = H;
         const ctx = canvas.getContext('2d');
 
-        // Белый лист
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, W, H);
 
-        // Шапка страницы
         if (pageIdx === 0) {
           ctx.fillStyle = '#14161A';
           ctx.fillRect(M, 36, tableW, 86);
@@ -3146,15 +3618,15 @@
 
         let y = pageIdx === 0 ? firstPageStartY : nextPageStartY;
 
-        // Заголовок таблицы
         ctx.fillStyle = '#1F232B';
         ctx.fillRect(M, y, tableW, headerH);
         ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
-        ctx.fillStyle = '#E5A924';
         let x = M;
-        rep.headers.forEach((h, c) => {
-          const lines = wrapCanvasText(ctx, h, Math.max(20, colWidths[c] - cellPadX * 2));
-          ctx.fillText(lines[0], x + cellPadX, y + 27);
+        headerWrapped.forEach((lines, c) => {
+          ctx.fillStyle = '#E5A924';
+          lines.forEach((ln, lIdx) => {
+            ctx.fillText(ln, x + cellPadX, y + 22 + lIdx * headerLineH);
+          });
           ctx.strokeStyle = '#374151';
           ctx.lineWidth = 1;
           ctx.strokeRect(x, y, colWidths[c], headerH);
@@ -3162,7 +3634,6 @@
         });
         y += headerH;
 
-        // Строки таблицы
         ctx.font = '15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
         if (batch.length === 0) {
           ctx.fillStyle = '#6B7280';
@@ -3188,10 +3659,9 @@
           });
         }
 
-        // Подвал страницы
         ctx.fillStyle = '#6B7280';
         ctx.font = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
-        ctx.fillText('АРТРЕНТ — база учёта оборудования', M, H - 24);
+        ctx.fillText('АРТРЕНТ — облачная база учёта оборудования', M, H - 24);
         ctx.textAlign = 'right';
         ctx.fillText(`Страница ${pageIdx + 1} из ${pageBatches.length}`, W - M, H - 24);
         ctx.textAlign = 'left';
@@ -3207,7 +3677,6 @@
     }
   }
 
-  /* ----- Исправленная печать через изолированный iframe ----- */
   function printReportClean() {
     try {
       const rep = buildReportData();
@@ -3304,7 +3773,7 @@
   }
 
   /* =========================================================
-     10. ВКЛАДКА 5: ФИНАНСЫ И НАСТРОЙКИ
+     10. ВКЛАДКА 5: ФИНАНСЫ, ЛОКАЦИИ И ОБЛАКО FIREBASE
      ========================================================= */
   function renderFinanceAndSettings() {
     const curYM = todayISO().slice(0, 7);
@@ -3363,7 +3832,6 @@
         </div>
       </div>`;
 
-    // 3 фиксированные точки хранения
     $('locations-list').innerHTML = FIXED_LOCATIONS.map(l => {
       let totalU = 0, availU = 0, rentedU = 0;
       for (const it of state.items) {
@@ -3386,6 +3854,8 @@
           <button class="btn btn-xs btn-outline" data-action="jump-location" data-loc="${escHtml(l)}">Показать →</button>
         </div>`;
     }).join('');
+
+    renderCloudStatusPanel();
   }
 
   /* =========================================================
@@ -3412,9 +3882,8 @@
 
   function renderItemPhotoPreview() {
     const box = $('item-photo-preview');
-    box.innerHTML = ui.editingItemPhoto
-      ? `<img src="${ui.editingItemPhoto}" alt="Превью" />`
-      : '📷';
+    const src = ui.editingItemPhotoData || getPhotoUrl(ui.editingItemPhotoKey);
+    box.innerHTML = src ? `<img src="${src}" alt="Превью" />` : '📷';
   }
 
   function renderSerialEditor() {
@@ -3433,11 +3902,12 @@
       const stOpts = ['available', 'rented', 'missing', 'repair'].map(st =>
         `<option value="${st}" ${u.status === st ? 'selected' : ''}>${STATUS_META[st].label}</option>`
       ).join('');
+      const uPhoto = ui.editingUnitPhotosPending[u.photoKey] || getPhotoUrl(u.photoKey);
 
       return `
         <div class="serial-editor-row" data-unit-idx="${idx}">
-          <div class="unit-photo-mini" data-action="edit-unit-photo" data-idx="${idx}" title="${u.photo ? 'Клик — заменить фото | Правый клик — удалить фото' : 'Клик — загрузить фото этой штуки'}">
-            ${u.photo ? `<img src="${u.photo}" alt="" />` : '📷'}
+          <div class="unit-photo-mini" data-action="edit-unit-photo" data-idx="${idx}" title="${uPhoto ? 'Клик — заменить фото | Правый клик — удалить фото' : 'Клик — загрузить фото этой штуки'}">
+            ${uPhoto ? `<img src="${uPhoto}" alt="" />` : '📷'}
           </div>
           <input type="text" class="input-control" style="padding:6px 8px; font-size:12.5px;" data-field="serial" value="${escHtml(u.serial)}" placeholder="Серийный №" />
           <select class="select-control" style="padding:6px 7px; font-size:12px;" data-field="location" ${locked ? 'disabled' : ''}>${locOpts}</select>
@@ -3449,7 +3919,11 @@
   }
 
   function openItemModal(itemId = null) {
-    syncFilterOptions();
+    const itemLoc = $('item-location');
+    itemLoc.innerHTML = FIXED_LOCATIONS.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
+
+    ui.editingUnitPhotosPending = {};
+    ui.editingItemPhotoData = '';
     const p5El = $('item-price5');
 
     if (itemId) {
@@ -3459,12 +3933,12 @@
       $('item-id').value = item.id;
       $('item-name').value = item.name;
       $('item-category').value = item.category || '';
-      $('item-location').value = normalizeLocation(item.location);
+      itemLoc.value = normalizeLocation(item.location);
       $('item-price1').value = item.price1 ?? 0;
       p5El.value = item.price5 ?? 0;
       p5El.dataset.auto = '0';
       $('item-notes').value = item.notes || '';
-      ui.editingItemPhoto = item.photo || '';
+      ui.editingItemPhotoKey = item.photoKey || '';
       ui.editingUnits = item.units.map(u => ({ ...u, location: normalizeLocation(u.location) }));
       $('btn-delete-item').style.display = 'inline-flex';
     } else {
@@ -3472,19 +3946,19 @@
       $('item-id').value = '';
       $('item-name').value = '';
       $('item-category').value = 'Камеры и оптика';
-      $('item-location').value = FIXED_LOCATIONS[0];
+      itemLoc.value = FIXED_LOCATIONS[0];
       $('item-price1').value = '';
       p5El.value = '';
       p5El.dataset.auto = '1';
       $('item-notes').value = '';
-      ui.editingItemPhoto = '';
+      ui.editingItemPhotoKey = '';
       ui.editingUnits = [{
         id: uid('u'),
         serial: 'AR-01',
         status: 'available',
         location: FIXED_LOCATIONS[0],
         note: '',
-        photo: '',
+        photoKey: '',
         checkedDate: ''
       }];
       $('btn-delete-item').style.display = 'none';
@@ -3533,45 +4007,70 @@
         status: STATUS_META[u.status] ? u.status : 'available',
         location: normalizeLocation(u.location || location),
         note: (u.note || '').trim(),
-        photo: u.photo || '',
+        photoKey: u.photoKey || '',
         checkedDate: u.checkedDate || ''
       });
     }
 
+    // Сохраняем новые фото в облако и кеш
+    if (ui.editingItemPhotoKey && ui.editingItemPhotoData) {
+      await Cloud.savePhoto(ui.editingItemPhotoKey, ui.editingItemPhotoData);
+    }
+    for (const u of cleanUnits) {
+      if (u.photoKey && ui.editingUnitPhotosPending[u.photoKey]) {
+        await Cloud.savePhoto(u.photoKey, ui.editingUnitPhotosPending[u.photoKey]);
+      }
+    }
+
+    let savedItem = null;
+    const updatedRentals = [];
+
     if (id) {
       const idx = state.items.findIndex(i => i.id === id);
       if (idx !== -1) {
-        state.items[idx] = {
+        savedItem = {
           ...state.items[idx],
           name, category, location, price1, price5, notes,
-          photo: ui.editingItemPhoto,
+          photoKey: ui.editingItemPhotoKey,
+          updatedAt: new Date().toISOString(),
           units: cleanUnits
         };
-        // Синхронизируем обновлённое название и серийники с активными выдачами
+        state.items[idx] = savedItem;
+
         for (const ord of state.rentals) {
           if (ord.status !== 'active') continue;
+          let changed = false;
           for (const ru of ord.units) {
             if (ru.itemId === id) {
-              ru.itemName = name;
+              if (ru.itemName !== name) { ru.itemName = name; changed = true; }
               const matched = cleanUnits.find(cu => cu.id === ru.unitId);
-              if (matched) ru.serial = matched.serial;
+              if (matched && ru.serial !== matched.serial) { ru.serial = matched.serial; changed = true; }
             }
           }
+          if (changed) updatedRentals.push(ord);
         }
       }
-      showToast('Карточка обновлена', 'success');
+      showToast('Карточка сохранена', 'success');
     } else {
-      state.items.unshift({
+      const minOrder = state.items.reduce((m, it) => Math.min(m, Number(it.sortOrder) || 0), 0);
+      savedItem = {
         id: uid('item'),
         name, category, location, price1, price5, notes,
-        photo: ui.editingItemPhoto,
+        photoKey: ui.editingItemPhotoKey,
+        sortOrder: minOrder - 1,
+        updatedAt: new Date().toISOString(),
         units: cleanUnits
-      });
+      };
+      state.items.unshift(savedItem);
       showToast('Новый предмет добавлен в базу', 'success');
     }
 
     closeModal('modal-item');
-    await persistAndRender();
+    renderAll();
+
+    if (savedItem) await Cloud.saveItem(savedItem);
+    for (const ord of updatedRentals) await Cloud.saveRental(ord);
+    await Cloud.cleanupUnusedPhotos();
   }
 
   async function deleteCurrentItem() {
@@ -3589,33 +4088,58 @@
     if (!confirm(`Удалить «${item.name}» и все его единицы (${item.units.length} шт.) из базы?`)) return;
     state.items = state.items.filter(i => i.id !== id);
     closeModal('modal-item');
+    renderAll();
+    await Cloud.deleteItem(id);
+    await Cloud.cleanupUnusedPhotos();
     showToast('Предмет удалён из базы');
-    await persistAndRender();
   }
 
   /* =========================================================
-     12. МОДАЛКА 2: ОФОРМЛЕНИЕ ВЫДАЧИ В АРЕНДУ
+     12. МОДАЛКА 2: ВЫДАЧА И РЕДАКТИРОВАНИЕ АРЕНДЫ
      ========================================================= */
-  function openRentalModal(preItemId = null, preUnitId = null) {
+  function openRentalModal(preItemId = null, preUnitId = null, editOrderId = null) {
     ui.rentalSelectedKeys = new Set();
-    $('rent-client').value = '';
-    $('rent-phone').value = '';
-    $('rent-passport').value = '';
-    $('rent-tax').value = '4';
-    $('rent-start').value = todayISO();
-    $('rent-days').value = '1';
-    $('rent-comment').value = '';
+    $('rent-edit-id').value = editOrderId || '';
     $('rent-picker-search').value = '';
 
-    if (preItemId) {
-      const item = state.items.find(i => i.id === preItemId);
-      if (item) {
-        if (preUnitId) {
-          const u = item.units.find(x => x.id === preUnitId && x.status === 'available');
-          if (u) ui.rentalSelectedKeys.add(`${item.id}::${u.id}`);
-        } else {
-          const firstAvail = item.units.find(x => x.status === 'available');
-          if (firstAvail) ui.rentalSelectedKeys.add(`${item.id}::${firstAvail.id}`);
+    if (editOrderId) {
+      const order = state.rentals.find(r => r.id === editOrderId);
+      if (!order) return;
+      $('modal-rental-title').textContent = '✏ Редактировать активную выдачу';
+      $('btn-confirm-rental').textContent = '💾 Сохранить заказ';
+      $('rent-client').value = order.client || '';
+      $('rent-phone').value = order.phone || '';
+      $('rent-passport').value = order.passport || '';
+      $('rent-tax').value = String(order.taxRate || 4);
+      $('rent-start').value = order.startDate || todayISO();
+      $('rent-days').value = String(order.days || 1);
+      $('rent-custom-price').value = order.customPrice != null ? String(order.customPrice) : '';
+      $('rent-comment').value = order.comment || '';
+      for (const u of order.units) {
+        ui.rentalSelectedKeys.add(`${u.itemId}::${u.unitId}`);
+      }
+    } else {
+      $('modal-rental-title').textContent = '⚡ Выдача оборудования в аренду';
+      $('btn-confirm-rental').textContent = '✓ Подтвердить выдачу';
+      $('rent-client').value = '';
+      $('rent-phone').value = '';
+      $('rent-passport').value = '';
+      $('rent-tax').value = '4';
+      $('rent-start').value = todayISO();
+      $('rent-days').value = '1';
+      $('rent-custom-price').value = '';
+      $('rent-comment').value = '';
+
+      if (preItemId) {
+        const item = state.items.find(i => i.id === preItemId);
+        if (item) {
+          if (preUnitId) {
+            const u = item.units.find(x => x.id === preUnitId && x.status === 'available');
+            if (u) ui.rentalSelectedKeys.add(`${item.id}::${u.id}`);
+          } else {
+            const firstAvail = item.units.find(x => x.status === 'available');
+            if (firstAvail) ui.rentalSelectedKeys.add(`${item.id}::${firstAvail.id}`);
+          }
         }
       }
     }
@@ -3625,30 +4149,46 @@
     openModal('modal-rental');
   }
 
+  function getSelectableUnitsForPicker(item, editOrderId) {
+    const editOrder = editOrderId ? state.rentals.find(r => r.id === editOrderId) : null;
+    const ownedByEdit = new Set(editOrder ? editOrder.units.map(u => `${u.itemId}::${u.unitId}`) : []);
+    return item.units.filter(u => u.status === 'available' || ownedByEdit.has(`${item.id}::${u.id}`));
+  }
+
   function renderRentalPicker() {
     const wrap = $('rent-picker-list');
     const q = ($('rent-picker-search').value || '').trim().toLowerCase();
+    const editOrderId = $('rent-edit-id').value;
 
-    const availableItems = state.items
+    const entries = state.items
       .map(item => ({
         item,
-        availUnits: item.units.filter(u => u.status === 'available')
+        units: getSelectableUnitsForPicker(item, editOrderId)
       }))
-      .filter(entry => entry.availUnits.length > 0)
+      .filter(entry => entry.units.length > 0)
       .filter(entry => {
         if (!q) return true;
         const inName = (entry.item.name + ' ' + entry.item.category).toLowerCase().includes(q);
-        const inSer = entry.availUnits.some(u => u.serial.toLowerCase().includes(q));
+        const inSer = entry.units.some(u => u.serial.toLowerCase().includes(q));
         return inName || inSer;
       });
 
-    if (availableItems.length === 0) {
+    if (entries.length === 0) {
       wrap.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:13px;">Нет свободного оборудования по этому запросу</div>`;
       return;
     }
 
-    wrap.innerHTML = availableItems.map(({ item, availUnits }) => {
-      const chips = availUnits.map(u => {
+    wrap.innerHTML = entries.map(({ item, units }) => {
+      const selectedInGroup = units.filter(u => ui.rentalSelectedKeys.has(`${item.id}::${u.id}`)).length;
+      const bulkControls = units.length > 2
+        ? `<span class="picker-bulk-btns">
+             ${units.length >= 5 ? `<button type="button" class="btn btn-xs btn-outline" data-action="bulk-pick" data-item-id="${escHtml(item.id)}" data-count="5">+5</button>` : ''}
+             ${units.length >= 10 ? `<button type="button" class="btn btn-xs btn-outline" data-action="bulk-pick" data-item-id="${escHtml(item.id)}" data-count="10">+10</button>` : ''}
+             <button type="button" class="btn btn-xs btn-outline" data-action="bulk-pick" data-item-id="${escHtml(item.id)}" data-count="${selectedInGroup === units.length ? '0' : 'ALL'}">${selectedInGroup === units.length ? 'Снять' : 'Все (' + units.length + ')'}</button>
+           </span>`
+        : '';
+
+      const chips = units.map(u => {
         const key = `${item.id}::${u.id}`;
         const sel = ui.rentalSelectedKeys.has(key);
         return `
@@ -3660,8 +4200,8 @@
       return `
         <div class="picker-item-group">
           <div class="picker-item-title">
-            <span>${escHtml(item.name)}</span>
-            <span style="color:var(--gold-dark);">${fmtRub(item.price1)}/д</span>
+            <span>${escHtml(item.name)} <span style="color:var(--gold-dark);">${fmtRub(item.price1)}/д</span></span>
+            ${bulkControls}
           </div>
           <div class="picker-serials">${chips}</div>
         </div>`;
@@ -3670,20 +4210,24 @@
 
   function getRentalCalculation() {
     const days = Math.max(1, parseInt($('rent-days').value, 10) || 1);
+    const editOrderId = $('rent-edit-id').value;
+    const editOrder = editOrderId ? state.rentals.find(r => r.id === editOrderId) : null;
+    const ownedByEdit = new Set(editOrder ? editOrder.units.map(u => `${u.itemId}::${u.unitId}`) : []);
+
     const useDiscount = days >= 5;
-    let total = 0;
+    let autoTotal = 0;
     const picked = [];
 
     for (const key of ui.rentalSelectedKeys) {
       const [itemId, unitId] = key.split('::');
       const item = state.items.find(i => i.id === itemId);
       if (!item) continue;
-      const unit = item.units.find(u => u.id === unitId && u.status === 'available');
+      const unit = item.units.find(u => u.id === unitId && (u.status === 'available' || ownedByEdit.has(key)));
       if (!unit) continue;
       const p1 = Number(item.price1) || 0;
       const p5 = Number(item.price5) > 0 ? Number(item.price5) : Math.round(p1 * 0.9);
       const dayPrice = useDiscount ? p5 : p1;
-      total += dayPrice * days;
+      autoTotal += dayPrice * days;
       picked.push({
         itemId: item.id,
         itemName: item.name,
@@ -3696,23 +4240,36 @@
       });
     }
 
-    return { days, useDiscount, total, picked };
+    const customRaw = $('rent-custom-price').value.trim();
+    const customPrice = customRaw !== '' ? Math.max(0, Number(customRaw) || 0) : null;
+    const total = customPrice !== null ? customPrice : autoTotal;
+
+    return { days, useDiscount, autoTotal, customPrice, total, picked };
   }
 
   function updateRentalSummary() {
     const calc = getRentalCalculation();
+    const startDate = $('rent-start').value || todayISO();
+    const endDate = addDaysISO(startDate, calc.days);
+    $('rent-end-preview').textContent = `(до ${fmtDate(endDate)})`;
     $('rent-selected-count').textContent = calc.picked.length;
-    $('rent-discount-note').textContent = calc.useDiscount
-      ? `Применён тариф от 5 смен (-10%) • Срок: ${calc.days} см.`
-      : `Обычный тариф за ${calc.days} см. (от 5 смен включится скидка 10%)`;
+
+    if (calc.customPrice !== null) {
+      $('rent-discount-note').textContent = `Указана своя сумма (по прайсу было бы ${fmtRub(calc.autoTotal)} за ${calc.days} см.)`;
+    } else {
+      $('rent-discount-note').textContent = calc.useDiscount
+        ? `Применён тариф от 5 смен (-10%) • Срок: ${calc.days} см.`
+        : `Обычный тариф за ${calc.days} см. (от 5 смен включится скидка 10%)`;
+    }
     $('rent-total-price').textContent = fmtRub(calc.total);
   }
 
   async function confirmRental() {
+    const editOrderId = $('rent-edit-id').value;
     const client = $('rent-client').value.trim();
     const phone = $('rent-phone').value.trim();
     const passport = $('rent-passport').value.trim();
-    const taxRate = Number($('rent-tax').value) || 4;
+    const taxRate = Number($('rent-tax').value) === 6 ? 6 : 4;
     const startDate = $('rent-start').value || todayISO();
     const comment = $('rent-comment').value.trim();
     const calc = getRentalCalculation();
@@ -3722,38 +4279,84 @@
     if (calc.picked.length === 0) { showToast('Выберите хотя бы один серийный номер к выдаче', 'error'); return; }
 
     const endDate = addDaysISO(startDate, calc.days);
-    const order = {
-      id: uid('ord'),
-      client,
-      phone,
-      passport,
-      taxRate,
-      startDate,
-      endDate,
-      days: calc.days,
-      totalPrice: calc.total,
-      comment,
-      status: 'active',
-      createdAt: new Date().toISOString(),
-      returnedAt: '',
-      returnNote: '',
-      units: calc.picked
-    };
+    const touchedItemIds = new Set();
 
-    for (const p of calc.picked) {
-      const item = state.items.find(i => i.id === p.itemId);
-      const unit = item ? item.units.find(u => u.id === p.unitId) : null;
-      if (unit) unit.status = 'rented';
+    let orderObj = null;
+
+    if (editOrderId) {
+      const idx = state.rentals.findIndex(r => r.id === editOrderId);
+      if (idx === -1) return;
+      const oldOrder = state.rentals[idx];
+
+      // Освобождаем старые единицы этого заказа
+      for (const oldU of oldOrder.units) {
+        const it = state.items.find(i => i.id === oldU.itemId);
+        const unit = it ? it.units.find(x => x.id === oldU.unitId) : null;
+        if (unit && unit.status === 'rented') {
+          unit.status = 'available';
+          touchedItemIds.add(it.id);
+        }
+      }
+
+      // Занимаем новые выбранные единицы
+      for (const p of calc.picked) {
+        const it = state.items.find(i => i.id === p.itemId);
+        const unit = it ? it.units.find(x => x.id === p.unitId) : null;
+        if (unit) {
+          unit.status = 'rented';
+          touchedItemIds.add(it.id);
+        }
+      }
+
+      orderObj = {
+        ...oldOrder,
+        client, phone, passport, taxRate, startDate, endDate,
+        days: calc.days,
+        totalPrice: calc.total,
+        customPrice: calc.customPrice,
+        comment,
+        units: calc.picked
+      };
+      state.rentals[idx] = orderObj;
+      showToast(`Заказ «${client}» обновлён (${fmtRub(calc.total)})`, 'success');
+    } else {
+      orderObj = {
+        id: uid('ord'),
+        client, phone, passport, taxRate, startDate, endDate,
+        days: calc.days,
+        totalPrice: calc.total,
+        customPrice: calc.customPrice,
+        comment,
+        status: 'active',
+        createdAt: new Date().toISOString(),
+        returnedAt: '',
+        returnNote: '',
+        units: calc.picked
+      };
+
+      for (const p of calc.picked) {
+        const it = state.items.find(i => i.id === p.itemId);
+        const unit = it ? it.units.find(x => x.id === p.unitId) : null;
+        if (unit) {
+          unit.status = 'rented';
+          touchedItemIds.add(it.id);
+        }
+      }
+
+      state.rentals.unshift(orderObj);
+      showToast(`Выдано ${calc.picked.length} ед. клиенту ${client} на ${fmtRub(calc.total)}`, 'success');
     }
 
-    state.rentals.unshift(order);
     closeModal('modal-rental');
-    showToast(`Выдано ${calc.picked.length} ед. клиенту ${client} на ${fmtRub(calc.total)}`, 'success');
-    await persistAndRender();
+    renderAll();
+
+    const touchedItems = state.items.filter(i => touchedItemIds.has(i.id));
+    await Cloud.saveItemsBulk(touchedItems);
+    await Cloud.saveRental(orderObj);
   }
 
   /* =========================================================
-     13. МОДАЛКА 3: ПРИЁМКА ВОЗВРАТА, ПРОДЛЕНИЕ И ЗАКАЗЫ
+     13. ПРИЁМКА ВОЗВРАТА, ПРОДЛЕНИЕ И УДАЛЕНИЕ ЗАКАЗОВ
      ========================================================= */
   async function extendOrder(orderId) {
     const order = state.rentals.find(r => r.id === orderId);
@@ -3778,10 +4381,12 @@
       u.unitDayPrice = useDiscount ? p5 : p1;
       newTotal += u.unitDayPrice * order.days;
     }
+    order.customPrice = null;
     order.totalPrice = newTotal;
 
+    renderAll();
+    await Cloud.saveRental(order);
     showToast(`Срок продлён до ${fmtDate(order.endDate)} (${order.days} см.) • Новая сумма: ${fmtRub(newTotal)}`, 'success');
-    await persistAndRender();
   }
 
   function openReturnModal(orderId) {
@@ -3821,6 +4426,7 @@
     const order = state.rentals.find(r => r.id === orderId);
     if (!order) return;
 
+    const touchedItemIds = new Set();
     const rows = $('return-units-checklist').querySelectorAll('[data-ret-item]');
     rows.forEach(row => {
       const itemId = row.getAttribute('data-ret-item');
@@ -3833,6 +4439,7 @@
         unit.status = newStatus;
         unit.location = newLoc;
         unit.checkedDate = todayISO();
+        touchedItemIds.add(item.id);
       }
     });
 
@@ -3841,8 +4448,12 @@
     order.returnNote = $('return-note').value.trim();
 
     closeModal('modal-return');
+    renderAll();
+
+    const touchedItems = state.items.filter(i => touchedItemIds.has(i.id));
+    await Cloud.saveItemsBulk(touchedItems);
+    await Cloud.saveRental(order);
     showToast(`Возврат по заказу ${order.client} принят`, 'success');
-    await persistAndRender();
   }
 
   async function copyOrderAct(orderId) {
@@ -3870,17 +4481,26 @@
       : `Удалить заказ «${o.client}» из архива и статистики выручки?`;
     if (!confirm(msg)) return;
 
+    const touchedItemIds = new Set();
     if (o.status === 'active') {
       for (const u of o.units) {
         const item = state.items.find(i => i.id === u.itemId);
         const unit = item ? item.units.find(x => x.id === u.unitId) : null;
-        if (unit && unit.status === 'rented') unit.status = 'available';
+        if (unit && unit.status === 'rented') {
+          unit.status = 'available';
+          touchedItemIds.add(item.id);
+        }
       }
     }
 
     state.rentals = state.rentals.filter(r => r.id !== orderId);
+    renderAll();
+
+    if (touchedItemIds.size > 0) {
+      await Cloud.saveItemsBulk(state.items.filter(i => touchedItemIds.has(i.id)));
+    }
+    await Cloud.deleteRental(orderId);
     showToast('Заказ удалён');
-    await persistAndRender();
   }
 
   /* =========================================================
@@ -3907,18 +4527,20 @@
   }
 
   function bindEvents() {
-    // Tabs
     document.querySelectorAll('.nav-tab').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    // Topbar & primary CTA buttons
+    $('cloud-indicator').addEventListener('click', () => {
+      if (Cloud.status === 'error') openModal('modal-fb-help');
+      else switchTab('finance');
+    });
+
     $('btn-top-add-item').addEventListener('click', () => openItemModal(null));
     $('btn-inv-add-item').addEventListener('click', () => openItemModal(null));
     $('btn-top-new-rental').addEventListener('click', () => openRentalModal(null));
     $('btn-tab-new-rental').addEventListener('click', () => openRentalModal(null));
 
-    // View switcher
     document.querySelectorAll('.view-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         ui.catalogView = btn.dataset.view;
@@ -3927,7 +4549,6 @@
       });
     });
 
-    // Filters
     ['cat-search', 'cat-filter-category', 'cat-filter-location', 'cat-filter-status'].forEach(id => {
       $(id).addEventListener('input', renderCatalog);
       $(id).addEventListener('change', renderCatalog);
@@ -3944,24 +4565,24 @@
       $(id).addEventListener('change', renderReports);
     });
 
-    // Reset audit checkmarks
     $('btn-inv-mark-checked').addEventListener('click', async () => {
       if (!confirm('Сбросить все отметки «Сверено» для начала новой инвентаризации?')) return;
       for (const item of state.items) {
         for (const u of item.units) u.checkedDate = '';
       }
+      renderAll();
+      await Cloud.saveItemsBulk(state.items);
       showToast('Отметки сверки сброшены — можно начинать ревизию', 'success');
-      await persistAndRender();
     });
 
-    // Reports buttons
+    // Reports
     $('btn-export-xlsx').addEventListener('click', exportReportXLSX);
     $('btn-export-csv').addEventListener('click', exportReportCSV);
     $('btn-export-pdf').addEventListener('click', exportReportPDF);
     $('btn-copy-report').addEventListener('click', copyReportText);
     $('btn-print-report').addEventListener('click', printReportClean);
 
-    // Finance & Locations jump
+    // Finance & Cloud controls
     $('fin-month-select').addEventListener('change', renderFinanceAndSettings);
     $('locations-list').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-action="jump-location"]');
@@ -3971,7 +4592,16 @@
       renderCatalog();
     });
 
-    // Backup export / import / reset
+    $('btn-fb-force-sync').addEventListener('click', async () => {
+      showToast('Отправка базы в Firebase...');
+      await Cloud.pushAllState(state, false);
+    });
+    $('btn-fb-help').addEventListener('click', () => openModal('modal-fb-help'));
+    $('btn-copy-fb-rules').addEventListener('click', async () => {
+      const ok = await copyTextToClipboard($('fb-rules-code').textContent);
+      showToast(ok ? 'Правила Firestore скопированы' : 'Не удалось скопировать', ok ? 'success' : 'error');
+    });
+
     $('btn-backup-export').addEventListener('click', () => {
       const bytes = UTF8_ENC.encode(JSON.stringify(state, null, 2));
       downloadFileBytes(bytes, `ArtRent_Backup_${todayISO()}.json`, 'application/octet-stream');
@@ -3988,23 +4618,24 @@
         if (!parsed || !Array.isArray(parsed.items) || !Array.isArray(parsed.rentals)) {
           throw new Error('Неверный формат файла резервной копии');
         }
-        if (!confirm(`Восстановить базу из файла? Загрузится ${parsed.items.length} позиций и ${parsed.rentals.length} заказов. Текущие данные будут заменены.`)) return;
+        if (!confirm(`Загрузить базу из файла (${parsed.items.length} поз., ${parsed.rentals.length} заказов) и синхронизировать с Firebase?`)) return;
         state = migrateState(parsed);
-        await persistAndRender();
-        showToast('База успешно восстановлена из копии!', 'success');
+        renderAll();
+        await Cloud.pushAllState(state, false);
       } catch (err) {
         showToast('Ошибка импорта: ' + err.message, 'error');
       }
     });
 
     $('btn-reset-db').addEventListener('click', async () => {
-      if (!confirm('Сбросить всю базу к исходному списку из АртРент.xlsx? Все добавленные предметы, фото и заказы будут очищены!')) return;
+      if (!confirm('Сбросить всю базу (включая облако Firebase) к исходному списку из АртРент.xlsx?')) return;
       state = buildDefaultState();
-      await persistAndRender();
+      renderAll();
+      await Cloud.pushAllState(state, true);
       showToast('База сброшена к исходной таблице АртРент.xlsx');
     });
 
-    // Delegated clicks: Catalog
+    // Catalog clicks
     $('catalog-container').addEventListener('click', (e) => {
       const el = e.target.closest('[data-action]');
       if (!el) return;
@@ -4016,7 +4647,8 @@
       else if (action === 'rent-item') openRentalModal(itemId, null);
       else if (action === 'view-photo') {
         const item = state.items.find(i => i.id === itemId);
-        if (item && item.photo) openPhotoLightbox(item.photo, item.name);
+        const src = item ? getPhotoUrl(item.photoKey) : '';
+        if (src) openPhotoLightbox(src, item.name);
         else openItemModal(itemId);
       } else if (action === 'quick-unit') {
         const item = state.items.find(i => i.id === itemId);
@@ -4034,19 +4666,20 @@
       }
     });
 
-    // Delegated clicks: Rentals
+    // Rentals clicks
     $('rentals-container').addEventListener('click', (e) => {
       const el = e.target.closest('[data-action]');
       if (!el) return;
       const action = el.dataset.action;
       const orderId = el.dataset.orderId;
       if (action === 'open-return') openReturnModal(orderId);
+      else if (action === 'edit-order') openRentalModal(null, null, orderId);
       else if (action === 'extend-order') extendOrder(orderId);
       else if (action === 'copy-order') copyOrderAct(orderId);
       else if (action === 'delete-order') deleteOrder(orderId);
     });
 
-    // Delegated events: Inventory
+    // Inventory events
     $('inventory-container').addEventListener('click', async (e) => {
       const el = e.target.closest('[data-action]');
       if (!el) return;
@@ -4057,7 +4690,8 @@
 
       if (action === 'edit-item') { openItemModal(itemId); return; }
       if (action === 'view-photo' && item) {
-        if (item.photo) openPhotoLightbox(item.photo, item.name);
+        const src = getPhotoUrl(item.photoKey);
+        if (src) openPhotoLightbox(src, item.name);
         else openItemModal(itemId);
         return;
       }
@@ -4073,11 +4707,12 @@
           status: 'available',
           location: unitLoc,
           note: '',
-          photo: '',
+          photoKey: '',
           checkedDate: todayISO()
         });
+        renderAll();
+        await Cloud.saveItem(item);
         showToast(`Добавлена единица #${nextSer} (${unitLoc})`, 'success');
-        await persistAndRender();
         return;
       }
 
@@ -4085,8 +4720,9 @@
       if (!unit) return;
 
       if (action === 'inv-unit-photo') {
-        if (unit.photo) {
-          openPhotoLightbox(unit.photo, `${item.name} (#${unit.serial})`);
+        const src = getPhotoUrl(unit.photoKey);
+        if (src) {
+          openPhotoLightbox(src, `${item.name} (#${unit.serial})`);
         } else {
           ui.photoUploadTargetUnitIdx = { mode: 'inventory', itemId, unitId };
           $('unit-photo-hidden-input').click();
@@ -4095,17 +4731,28 @@
         const newStatus = el.dataset.status;
         const activeOrd = findActiveRentalForUnit(itemId, unitId);
         if (activeOrd && newStatus !== 'rented') {
-          showToast(`Единица в активном заказе (${activeOrd.client}). Сначала примите возврат!`, 'error');
+          showToast(`Единица в активном заказе (${activeOrd.client}). Примите возврат!`, 'error');
           openReturnModal(activeOrd.id);
+          return;
+        }
+        if (newStatus === 'rented' && !activeOrd) {
+          // Сразу открываем оформление выдачи, чтобы не потерять клиента и выручку
+          if (unit.status !== 'available') {
+            unit.status = 'available';
+            await Cloud.saveItem(item);
+          }
+          openRentalModal(itemId, unitId);
           return;
         }
         unit.status = newStatus;
         unit.checkedDate = todayISO();
-        await persistAndRender();
+        renderAll();
+        await Cloud.saveItem(item);
       } else if (action === 'inv-toggle-check') {
         const today = todayISO();
         unit.checkedDate = unit.checkedDate === today ? '' : today;
-        await persistAndRender();
+        renderAll();
+        await Cloud.saveItem(item);
       } else if (action === 'inv-delete-unit') {
         if (findActiveRentalForUnit(itemId, unitId)) {
           showToast('Нельзя удалить: единица сейчас в аренде', 'error');
@@ -4113,8 +4760,10 @@
         }
         if (!confirm(`Удалить единицу #${unit.serial} из «${item.name}»?`)) return;
         item.units = item.units.filter(u => u.id !== unitId);
+        renderAll();
+        await Cloud.saveItem(item);
+        await Cloud.cleanupUnusedPhotos();
         showToast(`Единица #${unit.serial} удалена`);
-        await persistAndRender();
       }
     });
 
@@ -4125,10 +4774,24 @@
       const unit = item ? item.units.find(u => u.id === el.dataset.unitId) : null;
       if (!unit) return;
       unit.location = normalizeLocation(el.value);
-      await persistAndRender();
+      renderAll();
+      await Cloud.saveItem(item);
     });
 
     // Modal 1: Item Editor events
+    $('btn-apply-loc-all').addEventListener('click', () => {
+      const targetLoc = normalizeLocation($('item-location').value);
+      const itemId = $('item-id').value;
+      let moved = 0;
+      for (const u of ui.editingUnits) {
+        if (itemId && findActiveRentalForUnit(itemId, u.id)) continue;
+        u.location = targetLoc;
+        moved++;
+      }
+      renderSerialEditor();
+      showToast(`Точка «${targetLoc}» применена (${moved} шт.)`, 'success');
+    });
+
     $('item-price1').addEventListener('input', () => {
       const p1 = Number($('item-price1').value);
       const p5El = $('item-price5');
@@ -4144,16 +4807,20 @@
       e.target.value = '';
       if (!file) return;
       try {
-        ui.editingItemPhoto = await compressImage(file, 900, 0.78);
+        const dataUrl = await compressImage(file, 780, 0.72);
+        const key = ui.editingItemPhotoKey || uid('ph_item');
+        ui.editingItemPhotoKey = key;
+        ui.editingItemPhotoData = dataUrl;
         renderItemPhotoPreview();
-        showToast('Фотография загружена', 'success');
+        showToast('Фото готово (нажмите «Сохранить в облако»)', 'success');
       } catch (err) {
         showToast(err.message, 'error');
       }
     });
 
     $('btn-remove-item-photo').addEventListener('click', () => {
-      ui.editingItemPhoto = '';
+      ui.editingItemPhotoKey = '';
+      ui.editingItemPhotoData = '';
       renderItemPhotoPreview();
     });
 
@@ -4161,7 +4828,7 @@
       const loc = normalizeLocation($('item-location').value);
       const ser = generateNextSerial(ui.editingUnits, $('item-name').value);
       ui.editingUnits.push({
-        id: uid('u'), serial: ser, status: 'available', location: loc, note: '', photo: '', checkedDate: ''
+        id: uid('u'), serial: ser, status: 'available', location: loc, note: '', photoKey: '', checkedDate: ''
       });
       renderSerialEditor();
     });
@@ -4175,7 +4842,7 @@
       for (let i = 0; i < count; i++) {
         const ser = generateNextSerial(ui.editingUnits, $('item-name').value);
         ui.editingUnits.push({
-          id: uid('u'), serial: ser, status: 'available', location: loc, note: '', photo: '', checkedDate: ''
+          id: uid('u'), serial: ser, status: 'available', location: loc, note: '', photoKey: '', checkedDate: ''
         });
       }
       renderSerialEditor();
@@ -4211,40 +4878,44 @@
       }
     });
 
-    // Правый клик по мини-фото единицы — удалить фото этой штуки
     $('serial-editor-list').addEventListener('contextmenu', (e) => {
       const el = e.target.closest('[data-action="edit-unit-photo"]');
       if (!el) return;
       e.preventDefault();
       const idx = Number(el.dataset.idx);
-      if (ui.editingUnits[idx] && ui.editingUnits[idx].photo) {
+      if (ui.editingUnits[idx] && ui.editingUnits[idx].photoKey) {
         if (confirm('Удалить фото у этой единицы?')) {
-          ui.editingUnits[idx].photo = '';
+          delete ui.editingUnitPhotosPending[ui.editingUnits[idx].photoKey];
+          ui.editingUnits[idx].photoKey = '';
           renderSerialEditor();
-          showToast('Фото единицы удалено');
+          showToast('Фото единицы убрано');
         }
       }
     });
 
-    // Hidden per-unit photo upload handler
     $('unit-photo-hidden-input').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       e.target.value = '';
       if (!file || !ui.photoUploadTargetUnitIdx) return;
       try {
-        const dataUrl = await compressImage(file, 850, 0.76);
+        const dataUrl = await compressImage(file, 760, 0.72);
         const target = ui.photoUploadTargetUnitIdx;
         if (target.mode === 'modal' && ui.editingUnits[target.idx]) {
-          ui.editingUnits[target.idx].photo = dataUrl;
+          const pKey = ui.editingUnits[target.idx].photoKey || uid('ph_u');
+          ui.editingUnits[target.idx].photoKey = pKey;
+          ui.editingUnitPhotosPending[pKey] = dataUrl;
           renderSerialEditor();
           showToast('Фото единицы прикреплено', 'success');
         } else if (target.mode === 'inventory') {
           const item = state.items.find(i => i.id === target.itemId);
           const unit = item ? item.units.find(u => u.id === target.unitId) : null;
           if (unit) {
-            unit.photo = dataUrl;
-            await persistAndRender();
-            showToast('Фото единицы сохранено', 'success');
+            const pKey = unit.photoKey || uid('ph_u');
+            unit.photoKey = pKey;
+            await Cloud.savePhoto(pKey, dataUrl);
+            renderAll();
+            await Cloud.saveItem(item);
+            showToast('Фото единицы сохранено в облако', 'success');
           }
         }
       } catch (err) {
@@ -4260,7 +4931,38 @@
     // Modal 2: Rental events
     $('rent-picker-search').addEventListener('input', renderRentalPicker);
     $('rent-days').addEventListener('input', updateRentalSummary);
+    $('rent-start').addEventListener('change', updateRentalSummary);
+    $('rent-custom-price').addEventListener('input', updateRentalSummary);
+
     $('rent-picker-list').addEventListener('click', (e) => {
+      const bulkBtn = e.target.closest('[data-action="bulk-pick"]');
+      if (bulkBtn) {
+        const itemId = bulkBtn.dataset.itemId;
+        const mode = bulkBtn.dataset.count;
+        const item = state.items.find(i => i.id === itemId);
+        if (!item) return;
+        const units = getSelectableUnitsForPicker(item, $('rent-edit-id').value);
+        if (mode === '0') {
+          units.forEach(u => ui.rentalSelectedKeys.delete(`${item.id}::${u.id}`));
+        } else if (mode === 'ALL') {
+          units.forEach(u => ui.rentalSelectedKeys.add(`${item.id}::${u.id}`));
+        } else {
+          const need = parseInt(mode, 10) || 0;
+          let added = 0;
+          for (const u of units) {
+            const k = `${item.id}::${u.id}`;
+            if (!ui.rentalSelectedKeys.has(k)) {
+              ui.rentalSelectedKeys.add(k);
+              added++;
+              if (added >= need) break;
+            }
+          }
+        }
+        renderRentalPicker();
+        updateRentalSummary();
+        return;
+      }
+
       const chip = e.target.closest('[data-action="toggle-pick-unit"]');
       if (!chip) return;
       const key = chip.dataset.key;
@@ -4269,12 +4971,11 @@
       renderRentalPicker();
       updateRentalSummary();
     });
-    $('btn-confirm-rental').addEventListener('click', confirmRental);
 
-    // Modal 3: Return event
+    $('btn-confirm-rental').addEventListener('click', confirmRental);
     $('btn-confirm-return').addEventListener('click', confirmReturn);
 
-    // Close modals (buttons, backdrop, Escape)
+    // Close modals
     document.querySelectorAll('[data-close-modal]').forEach(btn => {
       btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
     });
@@ -4288,17 +4989,27 @@
         document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
       }
     });
+
+    // Онлайн / офлайн события сети
+    window.addEventListener('online', () => {
+      if (Cloud.db) Cloud.setStatus('online');
+      else Cloud.init();
+    });
+    window.addEventListener('offline', () => {
+      Cloud.setStatus('offline', 'Нет интернета — изменения сохраняются локально и уйдут в Firebase при подключении.');
+    });
   }
 
   /* =========================================================
      15. ЗАПУСК ПРИЛОЖЕНИЯ
      ========================================================= */
   async function init() {
-    state = await Storage.load();
+    state = await LocalCache.load();
     state = migrateState(state);
     bindEvents();
     renderAll();
-    updateStorageIndicator(true);
+    updateCloudIndicator();
+    await Cloud.init();
   }
 
   init();
